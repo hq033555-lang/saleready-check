@@ -54,7 +54,7 @@ body {
   min-height: 64px; gap: 16px;
 }
 
-/* Logo + Brand (UPDATED) */
+/* Logo + Brand */
 .brand-logo {
   display: inline-flex; align-items: center; gap: 10px;
   text-decoration: none; color: inherit;
@@ -124,7 +124,7 @@ body {
 .tab-panel { display: none; }
 .tab-panel.is-active { display: block; }
 
-textarea, input[type="url"], input[type="password"] {
+textarea, input[type="url"], input[type="password"], input[type="text"] {
   width: 100%; font: inherit; color: var(--ink);
   background: var(--bg); border: 1px solid var(--line);
   border-radius: var(--radius-sm); padding: 12px 14px;
@@ -141,6 +141,17 @@ textarea:focus, input:focus {
 .field-note { font-size: 0.82rem; color: var(--muted); margin: 10px 0 0; }
 
 .api-row { margin-top: 14px; }
+
+/* White-label row */
+.white-label-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-top: 10px;
+}
+@media (min-width: 600px) {
+  .white-label-row { grid-template-columns: 1fr 1fr; }
+}
 
 .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
 .btn-primary, .btn-secondary {
@@ -306,13 +317,53 @@ details p { color: var(--muted); margin: 8px 0 0; font-size: 0.92rem; }
   .btn-primary:hover { transform: none; }
 }
 
+/* Print styles for white-label PDF report */
 @media print {
-  .site-header, .input-panel, .report-actions, .site-footer, .info-section { display: none !important; }
-  body { background: #fff; color: #000; }
-  .report-panel { border: 0; box-shadow: none; }
-  .issue-list li { color: #000; border-color: #ccc; background: #f7f7f7; }
-  .score-number { -webkit-text-fill-color: #000; color: #000; }
+  body { background: #fff !important; color: #000 !important; }
+  .site-header, .input-panel, .report-actions, .site-footer,
+  .info-section, .hero, .tabs, .api-row, .white-label-row,
+  .disclaimer-mini, #aiBlock { display: none !important; }
+
+  .report-panel {
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .print-header {
+    display: block !important;
+    padding-bottom: 16px;
+    border-bottom: 2px solid #333;
+    margin-bottom: 20px;
+  }
+  .print-header h1 {
+    font-size: 22px;
+    margin: 0 0 4px;
+    color: #000;
+  }
+  .print-header p {
+    margin: 0;
+    font-size: 12px;
+    color: #555;
+  }
+  .print-header .print-meta {
+    margin-top: 8px;
+    font-size: 12px;
+    color: #333;
+  }
+
+  .score-number { -webkit-text-fill-color: #000 !important; color: #000 !important; font-size: 32px !important; }
+  .verdict-badge { border: 1px solid #333 !important; color: #000 !important; background: #eee !important; }
+
+  .report-block h2 { font-size: 16px; margin-top: 16px; }
+  .report-block h3 { font-size: 13px; }
+  .issue-list li { color: #000 !important; border: 1px solid #ccc !important; background: #fafafa !important; font-size: 12px; }
+  .fix-list li { color: #000 !important; font-size: 12px; margin-bottom: 10px; }
+  .fix-list pre { background: #f3f3f3 !important; border: 1px solid #ddd !important; color: #000 !important; font-size: 11px; }
+  .btn-link { display: none !important; }
 }
+
 /* Mobile menu toggle */
 .menu-toggle {
   display: inline-flex; align-items: center; justify-content: center;
