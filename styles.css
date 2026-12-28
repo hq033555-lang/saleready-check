@@ -347,7 +347,7 @@ details p { color: var(--muted); margin: 8px 0 0; font-size: 0.92rem; }
   body { background: #fff !important; color: #000 !important; }
   .site-header, .input-panel, .report-actions, .site-footer,
   .info-section, .hero, .tabs, .api-row, .white-label-row,
-  .disclaimer-mini, #aiBlock, #listingBlock { display: none !important; }
+  .disclaimer-mini, #aiBlock, #listingBlock, .drawer-backdrop { display: none !important; }
 
   .report-panel {
     border: 0 !important;
@@ -403,7 +403,16 @@ details p { color: var(--muted); margin: 8px 0 0; font-size: 0.92rem; }
   .menu-toggle { display: none; }
 }
 
-/* Mobile drawer */
+/* Mobile drawer + backdrop */
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 1999;
+  display: none;
+}
+.drawer-backdrop.is-open { display: block; }
+
 .mobile-drawer {
   position: fixed;
   top: 0; right: 0; bottom: 0;
@@ -437,6 +446,7 @@ details p { color: var(--muted); margin: 8px 0 0; font-size: 0.92rem; }
   font-size: 1rem;
   cursor: pointer;
 }
+
 /* Dynamic number inputs + listing generator inputs grid */
 input[type="number"] {
   width: 100%; font: inherit; color: var(--ink);
