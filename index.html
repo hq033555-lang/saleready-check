@@ -182,8 +182,30 @@
               <div id="aiOutput" class="ai-output"></div>
             </div>
 
+            <!-- Sale Listing Generator -->
+            <div id="listingBlock" class="report-block listing-block hidden">
+              <h2>Sale Listing Generator</h2>
+              <p class="listing-note">Use these ready-made lines to list this website on marketplaces (Threads, Fiverr, Facebook, etc.).</p>
+              <div class="listing-item">
+                <h3>Title</h3>
+                <p id="listingTitle" class="listing-text"></p>
+                <button class="btn-link" type="button" data-copy="listingTitle">Copy title</button>
+              </div>
+              <div class="listing-item">
+                <h3>Description</h3>
+                <p id="listingDescription" class="listing-text"></p>
+                <button class="btn-link" type="button" data-copy="listingDescription">Copy description</button>
+              </div>
+              <div class="listing-item">
+                <h3>Suggested Price Range</h3>
+                <p id="listingPrice" class="listing-text"></p>
+                <button class="btn-link" type="button" data-copy="listingPrice">Copy price range</button>
+              </div>
+            </div>
+
             <div class="report-actions">
               <button id="printBtn" class="btn-primary" type="button">Download PDF Report</button>
+              <button id="listingBtn" class="btn-secondary" type="button">Generate Sale Listing</button>
               <button id="retakeBtn" class="btn-link" type="button">Check another website</button>
             </div>
           </div>
