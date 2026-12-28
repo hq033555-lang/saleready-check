@@ -1,0 +1,333 @@
+// SaleReady Check — rule-based checker + optional Gemini AI deep check
+
+document.addEventListener("DOMContentLoaded", () => {
+  const tabCode = document.getElementById("tabCode");
+  const tabLink = document.getElementById("tabLink");
+  const panelCode = document.getElementById("panelCode");
+  const panelLink = document.getElementById("panelLink");
+  const codeInput = document.getElementById("codeInput");
+  const linkInput = document.getElementById("linkInput");
+  const apiKeyInput = document.getElementById("apiKey");
+  const checkBtn = document.getElementById("checkBtn");
+  const demoBtn = document.getElementById("demoBtn");
+  const emptyState = document.getElementById("emptyState");
+  const loadingState = document.getElementById("loadingState");
+  const resultArea = document.getElementById("resultArea");
+  const scoreNumber = document.getElementById("scoreNumber");
+  const verdictBadge = document.getElementById("verdictBadge");
+  const codeIssues = document.getElementById("codeIssues");
+  const readyList = document.getElementById("readyList");
+  const weakList = document.getElementById("weakList");
+  const fixList = document.getElementById("fixList");
+  const aiBlock = document.getElementById("aiBlock");
+  const aiOutput = document.getElementById("aiOutput");
+  const printBtn = document.getElementById("printBtn");
+  const retakeBtn = document.getElementById("retakeBtn");
+  const yearEl = document.getElementById("year");
+
+  if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+  let mode = "code";
+
+  // Tabs
+  tabCode.addEventListener("click", () => switchTab("code"));
+  tabLink.addEventListener("click", () => switchTab("link"));
+
+  function switchTab(next) {
+    mode = next;
+    const isCode = next === "code";
+    tabCode.classList.toggle("is-active", isCode);
+    tabLink.classList.toggle("is-active", !isCode);
+    tabCode.setAttribute("aria-selected", isCode);
+    tabLink.setAttribute("aria-selected", !isCode);
+    panelCode.classList.toggle("is-active", isCode);
+    panelLink.classList.toggle("is-active", !isCode);
+  }
+
+  // Demo code
+  demoBtn.addEventListener("click", () => {
+    switchTab("code");
+    codeInput.value = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My Demo Website</title>
+</head>
+<body>
+  <h1>Welcome to my website</h1>
+  <p>Lorem ipsum dolor sit amet.</p>
+  <a href="#">Click here</a>
+  <img src="hero.jpg">
+  <!-- TODO: add privacy policy -->
+</body>
+</html>`;
+    codeInput.focus();
+  });
+
+  // Check button
+  checkBtn.addEventListener("click", async () => {
+    const key = apiKeyInput.value.trim();
+
+    if (mode === "code") {
+      const code = codeInput.value.trim();
+      if (!code) return alert("Please paste your HTML code first.");
+      runReport(code, key);
+    } else {
+      const url = linkInput.value.trim();
+      if (!url) return alert("Please paste your website link first.");
+      loadingState.classList.remove("hidden");
+      emptyState.classList.add("hidden");
+      resultArea.classList.add("hidden");
+      try {
+        const res = await fetch(url);
+        const html = await res.text();
+        runReport(html, key);
+      } catch (err) {
+        loadingState.classList.add("hidden");
+        emptyState.classList.remove("hidden");
+        alert("Could not fetch that link (it may block external checks). Please paste the code instead.");
+      }
+    }
+  });
+
+  // Print / Download report
+  printBtn.addEventListener("click", () => window.print());
+
+  // Retake
+  retakeBtn.addEventListener("click", () => {
+    resultArea.classList.add("hidden");
+    emptyState.classList.remove("hidden");
+    codeInput.value = "";
+    linkInput.value = "";
+    apiKeyInput.value = "";
+  });
+
+  // Main report
+  async function runReport(html, apiKey) {
+    emptyState.classList.add("hidden");
+    loadingState.classList.remove("hidden");
+    resultArea.classList.add("hidden");
+
+    await new Promise(r => setTimeout(r, 350));
+
+    const issues = analyzeCode(html);
+    const total = issues.reduce((sum, i) => sum + i.weight, 0);
+    const passed = issues.reduce((sum, i) => sum + (i.passed ? i.weight : 0), 0);
+    const score = Math.round((passed / total) * 100);
+
+    renderReport(score, issues);
+
+    loadingState.classList.add("hidden");
+    resultArea.classList.remove("hidden");
+
+    if (apiKey) {
+      runAI(html, apiKey, score);
+    } else {
+      aiBlock.classList.add("hidden");
+    }
+  }
+
+  // Rule-based checks
+  function analyzeCode(html) {
+    const lower = html.toLowerCase();
+    const results = [];
+
+    const hasDoctype = lower.includes("<!doctype html>");
+    results.push({
+      id: "doctype",
+      label: "DOCTYPE declared",
+      passed: hasDoctype,
+      weight: 5,
+      detail: hasDoctype ? "DOCTYPE found." : "Missing <!DOCTYPE html> at the top.",
+      fix: "Add <!DOCTYPE html> as the first line of your file."
+    });
+
+    const titleMatch = html.match(/<title[^>]*>([^<]+)<\/title>/i);
+    results.push({
+      id: "title",
+      label: "Page title present",
+      passed: !!titleMatch && titleMatch[1].trim().length > 0,
+      weight: 10,
+      detail: titleMatch ? `Title: "${titleMatch[1].trim()}"` : "No <title> tag found.",
+      fix: "Add a unique <title> tag inside <head>."
+    });
+
+    const metaDesc = /<meta\s+name=["']description["']\s+content=["'][^"']+["']/i.test(html);
+    results.push({
+      id: "metaDescription",
+      label: "Meta description present",
+      passed: metaDesc,
+      weight: 10,
+      detail: metaDesc ? "Meta description found." : "Missing meta description.",
+      fix: "Add <meta name=\"description\" content=\"...\"> inside <head>."
+    });
+
+    const hasPrivacy = /privacy/i.test(html);
+    results.push({
+      id: "privacy",
+      label: "Privacy policy mentioned/linked",
+      passed: hasPrivacy,
+      weight: 15,
+      detail: hasPrivacy ? "Privacy-related text or link found." : "No privacy policy link or mention found.",
+      fix: "Add a visible Privacy Policy link in the footer."
+    });
+
+    const placeholderWords = ["lorem ipsum", "todo", "placeholder", "your text here", "add your", "coming soon", "fixme"];
+    const foundPlaceholders = placeholderWords.filter(w => lower.includes(w));
+    results.push({
+      id: "placeholders",
+      label: "No placeholder text left",
+      passed: foundPlaceholders.length === 0,
+      weight: 15,
+      detail: foundPlaceholders.length === 0
+        ? "No placeholder text found."
+        : `Placeholder or unfinished text found: ${foundPlaceholders.join(", ")}.`,
+      fix: "Replace placeholder words like “lorem ipsum”, “TODO”, “coming soon” with real content."
+    });
+
+    const brokenLinks = [];
+    const hrefRegex = /href=["']([^"']*)["']/gi;
+    let m;
+    while ((m = hrefRegex.exec(html)) !== null) {
+      const val = m[1].trim();
+      if (val === "#" || val === "" || val.toLowerCase().includes("yourlink") || val.toLowerCase().includes("example.com")) {
+        brokenLinks.push(val || "(empty)");
+      }
+    }
+    results.push({
+      id: "brokenLinks",
+      label: "No empty or broken link placeholders",
+      passed: brokenLinks.length === 0,
+      weight: 15,
+      detail: brokenLinks.length === 0
+        ? "No empty/placeholder links found."
+        : `Suspicious or empty links found: ${brokenLinks.slice(0, 5).join(", ")}.`,
+      fix: "Replace empty (#) or placeholder links with real URLs or remove them."
+    });
+
+    const imgs = html.match(/<img\b[^>]*>/gi) || [];
+    const imgsWithoutAlt = imgs.filter(tag => !/alt\s*=\s*["'][^"']+["']/i.test(tag));
+    results.push({
+      id: "imgAlt",
+      label: "All images have alt text",
+      passed: imgsWithoutAlt.length === 0,
+      weight: 10,
+      detail: imgsWithoutAlt.length === 0
+        ? (imgs.length ? `All ${imgs.length} images have alt text.` : "No images found.")
+        : `${imgsWithoutAlt.length} image(s) missing alt text.`,
+      fix: "Add descriptive alt=\"...\" text to every <img> tag."
+    });
+
+    const h1Count = (html.match(/<h1\b/gi) || []).length;
+    results.push({
+      id: "h1",
+      label: "One main H1 heading",
+      passed: h1Count === 1,
+      weight: 10,
+      detail: h1Count === 1 ? "Exactly one H1 found." : `Found ${h1Count} H1 tags.`,
+      fix: "Use exactly one <h1> for the main page heading."
+    });
+
+    const hasClosing = /<\/body>/i.test(html) && /<\/html>/i.test(html);
+    results.push({
+      id: "closing",
+      label: "HTML document properly closed",
+      passed: hasClosing,
+      weight: 10,
+      detail: hasClosing ? "Closing </body> and </html> found." : "Missing </body> or </html>.",
+      fix: "Ensure the file ends with </body> and </html>."
+    });
+
+    return results;
+  }
+
+  function renderReport(score, issues) {
+    scoreNumber.innerHTML = `${score}<span>/100</span>`;
+
+    verdictBadge.classList.remove("good", "warn", "bad");
+    if (score >= 80) {
+      verdictBadge.textContent = "Ready to sell";
+      verdictBadge.classList.add("good");
+    } else if (score >= 55) {
+      verdictBadge.textContent = "Almost ready — fix these first";
+      verdictBadge.classList.add("warn");
+    } else {
+      verdictBadge.textContent = "Not ready yet";
+      verdictBadge.classList.add("bad");
+    }
+
+    codeIssues.innerHTML = "";
+    readyList.innerHTML = "";
+    weakList.innerHTML = "";
+    fixList.innerHTML = "";
+
+    issues.forEach((issue) => {
+      const li = document.createElement("li");
+      li.textContent = `${issue.passed ? "✅" : "❌"} ${issue.label}: ${issue.detail}`;
+      codeIssues.appendChild(li);
+
+      if (issue.passed) {
+        const r = document.createElement("li");
+        r.textContent = `${issue.label}: ${issue.detail}`;
+        readyList.appendChild(r);
+      } else {
+        const w = document.createElement("li");
+        w.textContent = `${issue.label}: ${issue.detail}`;
+        weakList.appendChild(w);
+      }
+    });
+
+    const fixes = issues.filter(i => !i.passed).sort((a, b) => b.weight - a.weight);
+    if (fixes.length === 0) {
+      const li = document.createElement("li");
+      li.textContent = "No critical fixes needed. Review the site manually before selling.";
+      fixList.appendChild(li);
+    } else {
+      fixes.forEach((f, idx) => {
+        const li = document.createElement("li");
+        li.textContent = `Priority ${idx + 1}: ${f.fix}`;
+        fixList.appendChild(li);
+      });
+    }
+  }
+
+  // Optional Gemini AI deep check
+  async function runAI(html, apiKey, score) {
+    aiBlock.classList.remove("hidden");
+    aiOutput.textContent = "Running AI deep check...";
+
+    const prompt = `You are a senior web quality auditor.
+Review the following website HTML. Give a short, honest, beginner-friendly report with:
+1) 3 things done well
+2) 3 weaknesses or risks before selling
+3) 3 improvements in priority order
+Keep it under 180 words, simple English. Do not exaggerate. Do not invent results.
+
+Current rule-based score: ${score}/100.
+
+HTML:
+${html.slice(0, 8000)}`;
+
+    try {
+      const res = await fetch(
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=" + encodeURIComponent(apiKey),
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }]
+          })
+        }
+      );
+
+      const data = await res.json();
+      const text =
+        data?.candidates?.[0]?.content?.parts?.[0]?.text ||
+        "AI check could not be completed (invalid key or limit reached).";
+
+      aiOutput.textContent = text;
+    } catch (err) {
+      aiOutput.textContent = "AI check failed. Please verify your Gemini API key and internet connection.";
+    }
+  }
+});
