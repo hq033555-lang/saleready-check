@@ -48,6 +48,82 @@ document.addEventListener("DOMContentLoaded", () => {
       .replace(/'/g, "&#39;");
   }
 
+  // Soft feedback UI for link errors
+  function showLinkFeedback(message) {
+    let box = document.getElementById("linkFeedback");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "linkFeedback";
+      box.style.marginTop = "12px";
+      box.style.padding = "12px 14px";
+      box.style.borderRadius = "10px";
+      box.style.background = "rgba(245, 158, 11, 0.12)";
+      box.style.border = "1px solid rgba(245, 158, 11, 0.4)";
+      box.style.color = "#FCD34D";
+      box.style.fontSize = "0.88rem";
+      box.style.lineHeight = "1.5";
+      panelLink.appendChild(box);
+    }
+    box.innerHTML = "";
+
+    const text = document.createElement("div");
+    text.textContent = message;
+    text.style.marginBottom = "8px";
+    box.appendChild(text);
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn-link";
+    btn.textContent = "Switch to Paste Code →";
+    btn.style.color = "#93C5FD";
+    btn.addEventListener("click", () => {
+      switchTab("code");
+      codeInput.focus();
+    });
+    box.appendChild(btn);
+  }
+
+  function hideLinkFeedback() {
+    const box = document.getElementById("linkFeedback");
+    if (box) box.remove();
+  }
+
+  // Fetch with CORS proxy fallback
+  async function fetchHtmlWithFallback(rawUrl) {
+    let url = rawUrl.trim();
+    if (!/^https?:\/\//i.test(url)) {
+      url = "https://" + url;
+    }
+
+    // Validate URL format
+    try {
+      new URL(url);
+    } catch (e) {
+      throw new Error("Invalid URL format");
+    }
+
+    const encoded = encodeURIComponent(url);
+    const attempts = [
+      url,
+      "https://api.allorigins.win/raw?url=" + encoded,
+      "https://corsproxy.io/?" + encoded
+    ];
+
+    let lastErr;
+    for (const target of attempts) {
+      try {
+        const res = await fetch(target);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const text = await res.text();
+        if (!text || text.trim().length < 20) throw new Error("Empty response");
+        return text;
+      } catch (e) {
+        lastErr = e;
+      }
+    }
+    throw lastErr || new Error("Could not fetch website");
+  }
+
   // Tabs
   tabCode.addEventListener("click", () => switchTab("code"));
   tabLink.addEventListener("click", () => switchTab("link"));
@@ -90,22 +166,27 @@ document.addEventListener("DOMContentLoaded", () => {
     if (mode === "code") {
       const code = codeInput.value.trim();
       if (!code) return alert("Please paste your HTML code first.");
-      runReport(code, key);
+      hideLinkFeedback();
+      await runReport(code, key);
     } else {
       const url = linkInput.value.trim();
       if (!url) return alert("Please paste your website link first.");
+
+      hideLinkFeedback();
       emptyState.classList.add("hidden");
       resultArea.classList.add("hidden");
       loadingState.classList.remove("hidden");
 
       try {
-        const res = await fetch(url);
-        const html = await res.text();
-        runReport(html, key);
+        const html = await fetchHtmlWithFallback(url);
+        await runReport(html, key);
       } catch (err) {
         loadingState.classList.add("hidden");
         emptyState.classList.remove("hidden");
-        alert("Could not fetch that link (it may block external checks). Please paste the code instead.");
+        resultArea.classList.add("hidden");
+        showLinkFeedback(
+          "Could not fetch that link directly (the website may block external checks). Paste the HTML code instead — it works 100% locally."
+        );
       }
     }
   });
@@ -146,11 +227,13 @@ document.addEventListener("DOMContentLoaded", () => {
   retakeBtn.addEventListener("click", () => {
     resultArea.classList.add("hidden");
     emptyState.classList.remove("hidden");
+    loadingState.classList.add("hidden");
     codeInput.value = "";
     linkInput.value = "";
     apiKeyInput.value = "";
     aiBlock.classList.add("hidden");
     if (listingBlock) listingBlock.classList.add("hidden");
+    hideLinkFeedback();
 
     const header = document.getElementById("printHeader");
     if (header) header.remove();
@@ -183,33 +266,36 @@ document.addEventListener("DOMContentLoaded", () => {
   // Main report
   async function runReport(html, apiKey) {
     emptyState.classList.add("hidden");
-    loadingState.classList.remove("hidden");
     resultArea.classList.add("hidden");
+    loadingState.classList.remove("hidden");
 
-    await new Promise(r => setTimeout(r, 300));
+    try {
+      await new Promise(r => setTimeout(r, 300));
 
-    const issues = analyzeCode(html);
-    const total = issues.reduce((sum, i) => sum + i.weight, 0);
-    const passed = issues.reduce((sum, i) => sum + (i.passed ? i.weight : 0), 0);
-    const score = Math.round((passed / total) * 100);
+      const issues = analyzeCode(html);
+      const total = issues.reduce((sum, i) => sum + i.weight, 0);
+      const passed = issues.reduce((sum, i) => sum + (i.passed ? i.weight : 0), 0);
+      const score = Math.round((passed / total) * 100);
 
-    lastScore = score;
-    lastIssues = issues;
+      lastScore = score;
+      lastIssues = issues;
 
-    renderReport(score, issues);
+      renderReport(score, issues);
 
-    const oldHeader = document.getElementById("printHeader");
-    if (oldHeader) oldHeader.remove();
+      const oldHeader = document.getElementById("printHeader");
+      if (oldHeader) oldHeader.remove();
 
-    loadingState.classList.add("hidden");
-    resultArea.classList.remove("hidden");
+      if (listingBlock) listingBlock.classList.add("hidden");
 
-    if (listingBlock) listingBlock.classList.add("hidden");
+      if (apiKey) {
+        runAI(html, apiKey, score);
+      } else {
+        aiBlock.classList.add("hidden");
+      }
 
-    if (apiKey) {
-      runAI(html, apiKey, score);
-    } else {
-      aiBlock.classList.add("hidden");
+      resultArea.classList.remove("hidden");
+    } finally {
+      loadingState.classList.add("hidden");
     }
   }
 
@@ -487,8 +573,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // Optional Gemini AI deep check (gemini-2.0-flash)
-  async function runAI(html, apiKey, score) {
+  // Optional Gemini AI deep check
+    async function runAI(html, apiKey, score) {
     aiBlock.classList.remove("hidden");
     aiOutput.textContent = "Running AI deep check…";
 
