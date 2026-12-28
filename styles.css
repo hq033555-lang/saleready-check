@@ -53,13 +53,25 @@ body {
   display: flex; align-items: center; justify-content: space-between;
   min-height: 64px; gap: 16px;
 }
-.brand-logo { text-decoration: none; color: inherit; }
+
+/* Logo + Brand (UPDATED) */
+.brand-logo {
+  display: inline-flex; align-items: center; gap: 10px;
+  text-decoration: none; color: inherit;
+}
+.brand-mark {
+  width: 32px; height: 32px;
+  border-radius: 7px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
 .brand-title {
   font-family: var(--font-sans);
   font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em;
   background: linear-gradient(90deg, #F8FAFC, #93C5FD);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
+
 .nav-links { display: none; gap: 22px; font-size: 0.9rem; }
 .nav-links a { color: var(--muted); text-decoration: none; transition: color 0.2s; }
 .nav-links a:hover { color: var(--ink); }
