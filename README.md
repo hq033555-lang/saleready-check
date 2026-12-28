@@ -2,7 +2,7 @@
 
 **AI-powered website sale-readiness checker tool.**
 
-SaleReady Check is a simple, honest pre-sale audit tool for websites built with AI or by hand. Paste your HTML code (or a link) and get an instant report: a score out of 100, code issues, what's working, what's weak, and the exact fix order — before a buyer sees it.
+SaleReady Check is a simple, honest pre-sale audit tool for websites built with AI or by hand. Paste your HTML code (or a link) and get an instant report: a score out of 100, code issues, what's working, what's weak, the exact fix order, ready-made fix snippets, a white-label PDF report, and a sale listing generator — before a buyer sees it.
 
 ---
 
@@ -23,10 +23,15 @@ SaleReady Check is a simple, honest pre-sale audit tool for websites built with 
   - Almost ready — fix these first
   - Not ready yet
 - **Fix order** — prioritized list of what to fix first.
+- **One-click fix** — each failed check shows a ready-made code snippet with a **Copy fix** button.
+- **White-label PDF report** — optionally add your name/agency and client name, then download or print a clean branded PDF report.
+- **Sale Listing Generator** — generates a ready-to-use title, description, and rough price range.
+  - Optional inputs: hours spent building, monthly visitors, monthly profit.
+  - Price output is a **rough estimate, not a guarantee** — real value depends on traffic, revenue, content depth, brand strength, and market demand.
 - **Optional AI Deep Check** using your own free Gemini API key (Google AI Studio).
 - **Download / Print Report** for sharing with clients or buyers.
 - **Fully responsive** — mobile-first design, works on phone, tablet, and desktop.
-- **No login, no server storage** — all checks run in the browser.
+- **No login, no server storage** — all checks, inputs, and reports run in the browser.
 
 ---
 
@@ -35,15 +40,29 @@ SaleReady Check is a simple, honest pre-sale audit tool for websites built with 
 1. Open the live site: `https://hq033555-lang.github.io/saleready-check/`
 2. Choose **Paste Code** or **Paste Link**.
 3. (Optional) Add your Gemini API key for the AI Deep Check.
-4. Press **Check My Website**.
-5. Review the score, code issues, and fix order.
-6. Press **Download / Print Report** to save the report.
+4. (Optional) Add your name/agency and client name for the white-label PDF report.
+5. Press **Check My Website**.
+6. Review the score, code issues, and fix order. Use **Copy fix** on any issue.
+7. Press **Download PDF Report** to save a branded report.
+8. Press **Generate Sale Listing** to create a title, description, and price range. Add optional inputs (hours, visitors, profit) before generating for a more tailored estimate.
+
+---
+
+## How the Listing Generator price estimate works
+
+The price range is calculated roughly from:
+- Your Sale-Ready Score (base value)
+- Hours spent building the site
+- Monthly visitors
+- Monthly profit
+
+It is intentionally a **wide, rough range** and includes a disclaimer. It is **not** a valuation or a guarantee of sale price.
 
 ---
 
 ## Getting a free Gemini API Key (optional)
 
-The AI Deep Check is optional. The rule-based report works without any key.
+The AI Deep Check is optional. The rule-based report, One-click fixes, White-label PDF, and Listing Generator work without any key.
 
 1. Go to `https://aistudio.google.com/`
 2. Sign in with a Google account.
@@ -64,6 +83,7 @@ All key text is inside `index.html`:
 - **Colors:** edit the CSS variables at the top of `styles.css` (`--accent`, `--bg`, etc.).
 - **Logo:** replace `logo.png` with your own (square PNG, 512px recommended).
 - **Preview image:** replace `preview.png` (1200×630 PNG, keep it under 300 KB for WhatsApp/social previews).
+- **Footer giant brand text:** search for `footer-giant` in `index.html` and edit the text inside `<div class="footer-giant">...</div>`.
 
 ---
 
@@ -95,9 +115,9 @@ Until you add a key, the form will show a clear notice that it is not connected 
 
 | File | Purpose |
 |------|---------|
-| `index.html` | Main tool page (hero, checker, report, FAQ, footer) |
-| `styles.css` | Dark tech theme, mobile-first responsive |
-| `checker.js` | Rule-based checks, score, fix order, Gemini AI integration |
+| `index.html` | Main tool page (hero, checker, report, listing generator, how it works, FAQ, footer) |
+| `styles.css` | Dark tech theme, mobile-first responsive, print styles for PDF |
+| `checker.js` | Rule-based checks, score, one-click fix, white-label PDF header, listing generator, Gemini AI integration |
 | `logo.png` | Brand logo + favicon |
 | `preview.png` | Social preview image (Open Graph / Twitter Card) |
 | `privacy-policy.html` | Privacy policy page |
@@ -110,9 +130,11 @@ Until you add a key, the form will show a clear notice that it is not connected 
 ## Limitations (honest notes)
 
 - The tool checks common issues but does **not** guarantee that a website will sell or pass every buyer's review.
+- The suggested price range from the Listing Generator is a **rough estimate only** and not a guarantee of actual sale value.
 - Link checking may fail on sites that block external requests — paste the HTML code instead.
-- AI Deep Check requires a valid Gemini API key and an internet connection.
+- AI Deep Check requires a valid Gemini API key and an internet connection. AI output may be inaccurate or incomplete.
 - Rule-based checks are basic and may not catch every possible issue. Use them as a starting point, not a replacement for manual review.
+- White-label PDF report depends on the browser's print/PDF function.
 
 ---
 
