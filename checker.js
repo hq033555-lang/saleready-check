@@ -1,4 +1,4 @@
-// SaleReady Check — rule-based checker + optional Gemini AI deep check
+// SaleReady Check — rule-based checker + one-click fix + optional Gemini AI deep check
 
 document.addEventListener("DOMContentLoaded", () => {
   const tabCode = document.getElementById("tabCode");
@@ -102,6 +102,30 @@ document.addEventListener("DOMContentLoaded", () => {
     aiBlock.classList.add("hidden");
   });
 
+  // Copy helper
+  function copyText(text, btn) {
+    if (!text) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showCopied(btn)).catch(() => fallbackCopy(text, btn));
+    } else {
+      fallbackCopy(text, btn);
+    }
+  }
+  function fallbackCopy(text, btn) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); showCopied(btn); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+  function showCopied(btn) {
+    const old = btn.textContent;
+    btn.textContent = "Copied!";
+    btn.disabled = true;
+    setTimeout(() => { btn.textContent = old; btn.disabled = false; }, 1500);
+  }
+
   // Main report
   async function runReport(html, apiKey) {
     emptyState.classList.add("hidden");
@@ -139,7 +163,8 @@ document.addEventListener("DOMContentLoaded", () => {
       passed: hasDoctype,
       weight: 5,
       detail: hasDoctype ? "DOCTYPE found." : "Missing <!DOCTYPE html> at the top.",
-      fix: "Add <!DOCTYPE html> as the first line of your file."
+      fix: "Add this as the first line of your file:",
+      fixCode: "<!DOCTYPE html>"
     });
 
     const titleMatch = html.match(/<title[^>]*>([^<]+)<\/title>/i);
@@ -149,7 +174,8 @@ document.addEventListener("DOMContentLoaded", () => {
       passed: !!titleMatch && titleMatch[1].trim().length > 0,
       weight: 10,
       detail: titleMatch ? `Title: "${titleMatch[1].trim()}"` : "No <title> tag found.",
-      fix: "Add a unique <title> tag inside <head>."
+      fix: "Add a unique <title> inside <head>:",
+      fixCode: '<title>Your Website Name</title>'
     });
 
     const metaDesc = /<meta\s+name=["']description["']\s+content=["'][^"']+["']/i.test(html);
@@ -159,7 +185,8 @@ document.addEventListener("DOMContentLoaded", () => {
       passed: metaDesc,
       weight: 10,
       detail: metaDesc ? "Meta description found." : "Missing meta description.",
-      fix: "Add <meta name=\"description\" content=\"...\"> inside <head>."
+      fix: "Add this inside <head>:",
+      fixCode: '<meta name="description" content="A short, honest description of your website." />'
     });
 
     const hasPrivacy = /privacy/i.test(html);
@@ -169,7 +196,8 @@ document.addEventListener("DOMContentLoaded", () => {
       passed: hasPrivacy,
       weight: 15,
       detail: hasPrivacy ? "Privacy-related text or link found." : "No privacy policy link or mention found.",
-      fix: "Add a visible Privacy Policy link in the footer."
+      fix: "Add a Privacy Policy link in your footer:",
+      fixCode: '<a href="./privacy-policy.html">Privacy Policy</a>'
     });
 
     const placeholderWords = ["lorem ipsum", "todo", "placeholder", "your text here", "add your", "coming soon", "fixme"];
@@ -182,7 +210,8 @@ document.addEventListener("DOMContentLoaded", () => {
       detail: foundPlaceholders.length === 0
         ? "No placeholder text found."
         : `Placeholder or unfinished text found: ${foundPlaceholders.join(", ")}.`,
-      fix: "Replace placeholder words like “lorem ipsum”, “TODO”, “coming soon” with real content."
+      fix: "Replace placeholder words like “lorem ipsum”, “TODO”, “coming soon” with real content.",
+      fixCode: "<!-- Replace all placeholder text with real content -->"
     });
 
     const brokenLinks = [];
@@ -202,7 +231,8 @@ document.addEventListener("DOMContentLoaded", () => {
       detail: brokenLinks.length === 0
         ? "No empty/placeholder links found."
         : `Suspicious or empty links found: ${brokenLinks.slice(0, 5).join(", ")}.`,
-      fix: "Replace empty (#) or placeholder links with real URLs or remove them."
+      fix: "Replace empty (#) or placeholder links with real URLs:",
+      fixCode: '<a href="https://real-link.com">Real Link</a>'
     });
 
     const imgs = html.match(/<img\b[^>]*>/gi) || [];
@@ -215,7 +245,8 @@ document.addEventListener("DOMContentLoaded", () => {
       detail: imgsWithoutAlt.length === 0
         ? (imgs.length ? `All ${imgs.length} images have alt text.` : "No images found.")
         : `${imgsWithoutAlt.length} image(s) missing alt text.`,
-      fix: "Add descriptive alt=\"...\" text to every <img> tag."
+      fix: "Add descriptive alt text to every <img>:",
+      fixCode: '<img src="your-image.jpg" alt="Describe this image clearly" />'
     });
 
     const h1Count = (html.match(/<h1\b/gi) || []).length;
@@ -225,7 +256,8 @@ document.addEventListener("DOMContentLoaded", () => {
       passed: h1Count === 1,
       weight: 10,
       detail: h1Count === 1 ? "Exactly one H1 found." : `Found ${h1Count} H1 tags.`,
-      fix: "Use exactly one <h1> for the main page heading."
+      fix: "Use exactly one <h1> for the main heading:",
+      fixCode: '<h1>Your Main Page Heading</h1>'
     });
 
     const hasClosing = /<\/body>/i.test(html) && /<\/html>/i.test(html);
@@ -235,7 +267,8 @@ document.addEventListener("DOMContentLoaded", () => {
       passed: hasClosing,
       weight: 10,
       detail: hasClosing ? "Closing </body> and </html> found." : "Missing </body> or </html>.",
-      fix: "Ensure the file ends with </body> and </html>."
+      fix: "Make sure the file ends with:",
+      fixCode: "</body>\n</html>"
     });
 
     return results;
@@ -285,7 +318,32 @@ document.addEventListener("DOMContentLoaded", () => {
     } else {
       fixes.forEach((f, idx) => {
         const li = document.createElement("li");
-        li.textContent = `Priority ${idx + 1}: ${f.fix}`;
+
+        const textSpan = document.createElement("span");
+        textSpan.textContent = `Priority ${idx + 1}: ${f.fix} `;
+        li.appendChild(textSpan);
+
+        if (f.fixCode) {
+          const pre = document.createElement("pre");
+          pre.style.margin = "6px 0 0";
+          pre.style.padding = "10px 12px";
+          pre.style.borderRadius = "8px";
+          pre.style.background = "rgba(59,130,246,0.08)";
+          pre.style.border = "1px solid rgba(59,130,246,0.25)";
+          pre.style.fontSize = "0.82rem";
+          pre.style.whiteSpace = "pre-wrap";
+          pre.textContent = f.fixCode;
+          li.appendChild(pre);
+
+          const copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.className = "btn-link";
+          copyBtn.style.marginTop = "6px";
+          copyBtn.textContent = "Copy fix";
+          copyBtn.addEventListener("click", () => copyText(f.fixCode, copyBtn));
+          li.appendChild(copyBtn);
+        }
+
         fixList.appendChild(li);
       });
     }
