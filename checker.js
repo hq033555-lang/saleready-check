@@ -75,9 +75,10 @@ document.addEventListener("DOMContentLoaded", () => {
     } else {
       const url = linkInput.value.trim();
       if (!url) return alert("Please paste your website link first.");
-      loadingState.classList.remove("hidden");
       emptyState.classList.add("hidden");
       resultArea.classList.add("hidden");
+      loadingState.classList.remove("hidden");
+
       try {
         const res = await fetch(url);
         const html = await res.text();
@@ -90,16 +91,15 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // Print / Download report
   printBtn.addEventListener("click", () => window.print());
 
-  // Retake
   retakeBtn.addEventListener("click", () => {
     resultArea.classList.add("hidden");
     emptyState.classList.remove("hidden");
     codeInput.value = "";
     linkInput.value = "";
     apiKeyInput.value = "";
+    aiBlock.classList.add("hidden");
   });
 
   // Main report
@@ -108,7 +108,7 @@ document.addEventListener("DOMContentLoaded", () => {
     loadingState.classList.remove("hidden");
     resultArea.classList.add("hidden");
 
-    await new Promise(r => setTimeout(r, 350));
+    await new Promise(r => setTimeout(r, 300));
 
     const issues = analyzeCode(html);
     const total = issues.reduce((sum, i) => sum + i.weight, 0);
@@ -291,10 +291,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // Optional Gemini AI deep check
+  // Optional Gemini AI deep check (gemini-2.0-flash)
   async function runAI(html, apiKey, score) {
     aiBlock.classList.remove("hidden");
-    aiOutput.textContent = "Running AI deep check...";
+    aiOutput.textContent = "Running AI deep check…";
 
     const prompt = `You are a senior web quality auditor.
 Review the following website HTML. Give a short, honest, beginner-friendly report with:
@@ -310,7 +310,7 @@ ${html.slice(0, 8000)}`;
 
     try {
       const res = await fetch(
-        "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=" + encodeURIComponent(apiKey),
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + encodeURIComponent(apiKey),
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -321,11 +321,18 @@ ${html.slice(0, 8000)}`;
       );
 
       const data = await res.json();
+
+      if (!res.ok) {
+        const msg = data?.error?.message || "Invalid API key or request failed.";
+        aiOutput.textContent = `AI check could not be completed: ${msg}`;
+        return;
+      }
+
       const text =
         data?.candidates?.[0]?.content?.parts?.[0]?.text ||
-        "AI check could not be completed (invalid key or limit reached).";
+        "AI check returned no text. Please verify your Gemini API key.";
 
-      aiOutput.textContent = text;
+      aiOutput.textContent = text.trim();
     } catch (err) {
       aiOutput.textContent = "AI check failed. Please verify your Gemini API key and internet connection.";
     }
