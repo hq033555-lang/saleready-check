@@ -97,7 +97,7 @@
       </form>
 
       <div class="note-box">
-        This form uses Web3Forms (free). To make it work, replace the placeholder access key in the script below with your own from web3forms.com.
+        We usually reply within 1–2 business days. Please do not share sensitive personal or medical information.
       </div>
     </div>
   </main>
@@ -130,73 +130,105 @@
   </footer>
 
   <script>
+    // ---- Buyer setup (optional) ----
+    // To enable direct sending via Web3Forms, replace WEB3FORMS_KEY with your free key from web3forms.com
+    // If no key is set, the form will open the visitor's email app using CONTACT_EMAIL as fallback.
+    var WEB3FORMS_KEY = 'YOUR_WEB3FORMS_ACCESS_KEY';
+    var CONTACT_EMAIL = 'hello@example.com';
+
     document.addEventListener("DOMContentLoaded", function () {
+      // Year update
+      var yearEl = document.getElementById("year");
+      if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+      // Mobile drawer with backdrop, scroll lock, Escape, link-close
       var openBtn = document.getElementById("menuOpenBtn");
       var closeBtn = document.getElementById("menuCloseBtn");
       var drawer = document.getElementById("mobileDrawer");
-      if (!openBtn || !drawer) return;
 
-      openBtn.addEventListener("click", function () {
-        drawer.classList.add("is-open");
-        drawer.setAttribute("aria-hidden", "false");
+      if (openBtn && drawer) {
+        var backdrop = document.getElementById("drawerBackdrop");
+        if (!backdrop) {
+          backdrop = document.createElement("div");
+          backdrop.id = "drawerBackdrop";
+          backdrop.className = "drawer-backdrop";
+          document.body.appendChild(backdrop);
+        }
+
+        var setOpen = function (open) {
+          drawer.classList.toggle("is-open", open);
+          backdrop.classList.toggle("is-open", open);
+          drawer.setAttribute("aria-hidden", open ? "false" : "true");
+          document.body.style.overflow = open ? "hidden" : "";
+        };
+
+        openBtn.addEventListener("click", function () { setOpen(true); });
+        if (closeBtn) closeBtn.addEventListener("click", function () { setOpen(false); });
+        backdrop.addEventListener("click", function () { setOpen(false); });
+
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && drawer.classList.contains("is-open")) setOpen(false);
+        });
+
+        drawer.querySelectorAll("a").forEach(function (link) {
+          link.addEventListener("click", function () { setOpen(false); });
+        });
+      }
+
+      // Contact form
+      var form = document.getElementById("contactForm");
+      if (!form) return;
+
+      form.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        var btn = document.getElementById("submitBtn");
+        var status = document.getElementById("statusMsg");
+        btn.disabled = true;
+        btn.textContent = "Sending...";
+        status.style.display = "none";
+
+        var name = document.getElementById("name").value.trim();
+        var email = document.getElementById("email").value.trim();
+        var message = document.getElementById("message").value.trim();
+
+        // Fallback: if Web3Forms key is not configured, open visitor's email app
+        if (!WEB3FORMS_KEY || WEB3FORMS_KEY === "YOUR_WEB3FORMS_ACCESS_KEY") {
+          var subject = encodeURIComponent("Website inquiry from " + name);
+          var body = encodeURIComponent("Name: " + name + "\nEmail: " + email + "\n\n" + message);
+          window.location.href = "mailto:" + CONTACT_EMAIL + "?subject=" + subject + "&body=" + body;
+          status.style.display = "block";
+          status.textContent = "Opening your email app to send this message…";
+          btn.disabled = false;
+          btn.textContent = "Send Message";
+          return;
+        }
+
+        var data = {
+          access_key: WEB3FORMS_KEY,
+          name: name,
+          email: email,
+          message: message
+        };
+
+        try {
+          var res = await fetch("https://api.web3forms.com/submit", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify(data)
+          });
+          var json = await res.json();
+          if (!json.success) throw new Error("failed");
+          form.reset();
+          status.style.display = "block";
+          status.textContent = "Thanks! Your message has been sent. We’ll reply by email soon.";
+          btn.textContent = "Sent!";
+        } catch (err) {
+          status.style.display = "block";
+          status.textContent = "Something went wrong. Please try again later.";
+          btn.disabled = false;
+          btn.textContent = "Send Message";
+        }
       });
-      if (closeBtn) {
-        closeBtn.addEventListener("click", function () {
-          drawer.classList.remove("is-open");
-          drawer.setAttribute("aria-hidden", "true");
-        });
-      }
-      drawer.querySelectorAll("a").forEach(function (link) {
-        link.addEventListener("click", function () {
-          drawer.classList.remove("is-open");
-          drawer.setAttribute("aria-hidden", "true");
-        });
-      });
-    });
-
-    document.getElementById('contactForm').addEventListener('submit', async function (e) {
-      e.preventDefault();
-      const btn = document.getElementById('submitBtn');
-      const status = document.getElementById('statusMsg');
-      btn.disabled = true;
-      btn.textContent = 'Sending...';
-      status.style.display = 'none';
-
-      const accessKey = 'YOUR_WEB3FORMS_ACCESS_KEY';
-
-      if (accessKey === 'YOUR_WEB3FORMS_ACCESS_KEY') {
-        status.style.display = 'block';
-        status.textContent = 'Form is not connected yet. Please add your Web3Forms access key in contact.html to enable sending.';
-        btn.disabled = false;
-        btn.textContent = 'Send Message';
-        return;
-      }
-
-      const data = {
-        access_key: accessKey,
-        name: document.getElementById('name').value,
-        email: document.getElementById('email').value,
-        message: document.getElementById('message').value
-      };
-
-      try {
-        const res = await fetch('https://api.web3forms.com/submit', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-          body: JSON.stringify(data)
-        });
-        const json = await res.json();
-        if (!json.success) throw new Error('failed');
-        this.reset();
-        status.style.display = 'block';
-        status.textContent = 'Thanks! Your message has been sent. We’ll reply by email soon.';
-        btn.textContent = 'Sent!';
-      } catch (err) {
-        status.style.display = 'block';
-        status.textContent = 'Something went wrong. Please try again later.';
-        btn.disabled = false;
-        btn.textContent = 'Send Message';
-      }
     });
   </script>
 </body>
