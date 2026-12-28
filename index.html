@@ -28,6 +28,28 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
+
+  <!-- Footer giant brand name fix (bright, clear, no cut) -->
+  <style>
+    .footer-giant {
+      margin-top: 32px;
+      font-family: var(--font-sans, Inter, system-ui, sans-serif);
+      font-weight: 800;
+      font-size: clamp(3.2rem, 20vw, 12rem);
+      line-height: 0.9;
+      letter-spacing: -0.04em;
+      text-align: center;
+      background: linear-gradient(180deg, #93C5FD 0%, #3B82F6 55%, #1D4ED8 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      user-select: none;
+      white-space: nowrap;
+      padding: 0 8px;
+      opacity: 0.98;
+    }
+  </style>
 </head>
 <body>
 
@@ -193,25 +215,30 @@
     </section>
   </main>
 
-<footer class="site-footer">
-  <div class="container">
-    <div class="footer-inner">
-      <div>
-        <p class="brand-title">SaleReady Check</p>
-        <p class="footer-note">A simple, honest pre-sale audit for websites built with AI or by hand.</p>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div>
+          <p class="brand-title">SaleReady Check</p>
+          <p class="footer-note">A simple, honest pre-sale audit for websites built with AI or by hand.</p>
+        </div>
+        <div class="footer-links">
+          <a href="#checker">Check</a>
+          <a href="#how">How it works</a>
+          <a href="#faq">FAQ</a>
+        </div>
       </div>
-      <div class="footer-links">
-        <a href="#checker">Check</a>
-        <a href="#how">How it works</a>
-        <a href="#faq">FAQ</a>
+
+      <!-- Giant brand name: now "SaleReady" (fits mobile, no cut) -->
+      <div class="footer-giant" aria-hidden="true">SaleReady</div>
+
+      <div class="footer-bottom">
+        <span>© <span id="year">2026</span> SaleReady Check. All rights reserved.</span>
+        <span>Runs in your browser</span>
       </div>
     </div>
+  </footer>
 
-    <div class="footer-giant" aria-hidden="true">SaleReady Check</div>
-
-    <div class="footer-bottom">
-      <span>© <span id="year">2026</span> SaleReady Check. All rights reserved.</span>
-      <span>Runs in your browser</span>
-    </div>
-  </div>
-</footer>
+  <script src="./checker.js" defer></script>
+</body>
+</html>
