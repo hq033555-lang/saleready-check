@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact — SaleReady Check</title>
+  <meta name="description" content="Contact SaleReady Check for questions, feedback, or support." />
+  <link rel="icon" type="image/png" href="./logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    .contact-wrap { max-width: 720px; margin-inline: auto; padding: 64px 0 72px; }
+    .contact-title { font-size: clamp(2rem, 5vw, 3rem); font-weight: 800; margin: 0 0 12px; letter-spacing: -0.02em; }
+    .contact-lead { color: var(--muted); margin: 0 0 24px; }
+    .contact-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; display: grid; gap: 16px; box-shadow: var(--shadow-md); }
+    .field-group { display: grid; gap: 6px; }
+    .field-group label { font-size: 0.85rem; font-weight: 600; color: var(--ink); }
+    .field-group input, .field-group textarea {
+      width: 100%; padding: 12px 14px; border-radius: var(--radius-sm);
+      border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit;
+    }
+    .note-box { background: var(--surface-2); border-left: 3px solid var(--accent); padding: 14px 18px; border-radius: var(--radius-sm); margin-top: 20px; color: var(--muted); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-logo" href="./index.html" aria-label="SaleReady Check Home">
+        <img src="./logo.png" alt="SaleReady Check logo" class="brand-mark" />
+        <span class="brand-title">SaleReady Check</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="./index.html">Home</a>
+        <a href="./index.html#checker">Check</a>
+        <a href="./contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container contact-wrap">
+      <h1 class="contact-title">Contact</h1>
+      <p class="contact-lead">Questions, feedback, or support — send a message and we’ll reply by email.</p>
+
+      <form id="contactForm" class="contact-card">
+        <div class="field-group">
+          <label for="name">Your name</label>
+          <input id="name" name="name" type="text" required placeholder="Your name" />
+        </div>
+        <div class="field-group">
+          <label for="email">Your email</label>
+          <input id="email" name="email" type="email" required placeholder="you@example.com" />
+        </div>
+        <div class="field-group">
+          <label for="message">Message</label>
+          <textarea id="message" name="message" rows="5" required placeholder="How can we help?"></textarea>
+        </div>
+        <button class="btn-primary" id="submitBtn" type="submit">Send Message</button>
+        <p id="statusMsg" class="note-box" style="display:none;">Thanks! Your message has been sent. We’ll reply by email soon.</p>
+      </form>
+
+      <div class="note-box">
+        This form uses Web3Forms (free). To make it work, replace the placeholder access key in the script below with your own from web3forms.com.
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div>
+          <p class="brand-title">SaleReady Check</p>
+          <p class="footer-note">A simple, honest pre-sale audit for websites built with AI or by hand.</p>
+        </div>
+        <div class="footer-links">
+          <a href="./index.html#checker">Check</a>
+          <a href="./index.html#how">How it works</a>
+          <a href="./index.html#faq">FAQ</a>
+          <a href="./privacy-policy.html">Privacy</a>
+          <a href="./terms-of-use.html">Terms</a>
+          <a href="./contact.html">Contact</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 SaleReady Check. All rights reserved.</span>
+        <span>Runs in your browser</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('contactForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      const status = document.getElementById('statusMsg');
+      btn.disabled = true;
+      btn.textContent = 'Sending...';
+      status.style.display = 'none';
+
+      const accessKey = 'YOUR_WEB3FORMS_ACCESS_KEY'; // buyer yahan apni key daalega
+
+      if (accessKey === 'YOUR_WEB3FORMS_ACCESS_KEY') {
+        status.style.display = 'block';
+        status.textContent = 'Form is not connected yet. Please add your Web3Forms access key in contact.html to enable sending.';
+        btn.disabled = false;
+        btn.textContent = 'Send Message';
+        return;
+      }
+
+      const data = {
+        access_key: accessKey,
+        name: document.getElementById('name').value,
+        email: document.getElementById('email').value,
+        message: document.getElementById('message').value
+      };
+
+      try {
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        const json = await res.json();
+        if (!json.success) throw new Error('failed');
+        this.reset();
+        status.style.display = 'block';
+        status.textContent = 'Thanks! Your message has been sent. We’ll reply by email soon.';
+        btn.textContent = 'Sent!';
+      } catch (err) {
+        status.style.display = 'block';
+        status.textContent = 'Something went wrong. Please try again later.';
+        btn.disabled = false;
+        btn.textContent = 'Send Message';
+      }
+    });
+  </script>
+</body>
+</html>
