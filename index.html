@@ -29,7 +29,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
 
-  <!-- Footer giant brand name fix + sample preview card -->
+  <!-- Footer giant brand name + sample preview + collapsible branding -->
   <style>
     .footer-giant {
       margin-top: 32px;
@@ -51,90 +51,76 @@
     }
 
     /* Sample report preview (hero) */
-    .preview-section {
-      padding: 8px 0 24px;
-    }
+    .preview-section { padding: 8px 0 24px; }
     .preview-label {
-      font-size: 0.72rem;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin: 0 0 12px;
-      font-weight: 600;
+      font-size: 0.72rem; letter-spacing: 0.18em;
+      text-transform: uppercase; color: var(--muted);
+      margin: 0 0 12px; font-weight: 600;
     }
     .preview-card {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: 20px 22px;
-      box-shadow: var(--shadow-md);
-      max-width: 640px;
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 20px 22px;
+      box-shadow: var(--shadow-md); max-width: 640px;
     }
     .preview-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--line);
-      margin-bottom: 14px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; padding-bottom: 14px;
+      border-bottom: 1px solid var(--line); margin-bottom: 14px;
     }
     .preview-eyebrow {
-      font-size: 0.68rem;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--accent-2);
-      margin: 0 0 4px;
-      font-weight: 600;
+      font-size: 0.68rem; letter-spacing: 0.16em;
+      text-transform: uppercase; color: var(--accent-2);
+      margin: 0 0 4px; font-weight: 600;
     }
     .preview-score {
-      font-size: 2rem;
-      font-weight: 800;
-      margin: 0;
-      line-height: 1;
+      font-size: 2rem; font-weight: 800; margin: 0; line-height: 1;
       background: linear-gradient(135deg, #3B82F6, #22D3EE);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
+      -webkit-background-clip: text; background-clip: text; color: transparent;
     }
     .preview-score span {
-      font-size: 0.85rem;
-      color: var(--muted);
-      font-weight: 500;
+      font-size: 0.85rem; color: var(--muted); font-weight: 500;
       -webkit-text-fill-color: var(--muted);
     }
     .preview-verdict {
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: var(--warn-bg);
-      color: var(--warn);
-      white-space: nowrap;
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em;
+      padding: 6px 12px; border-radius: 999px;
+      background: var(--warn-bg); color: var(--warn); white-space: nowrap;
     }
     .preview-list {
-      list-style: none;
-      padding: 0;
-      margin: 0 0 12px;
-      display: grid;
-      gap: 6px;
-      font-size: 0.86rem;
-      color: var(--muted);
+      list-style: none; padding: 0; margin: 0 0 12px;
+      display: grid; gap: 6px; font-size: 0.86rem; color: var(--muted);
     }
     .preview-list li {
-      padding: 6px 10px;
-      border-radius: 8px;
-      background: var(--bg);
+      padding: 6px 10px; border-radius: 8px;
+      background: var(--bg); border: 1px solid var(--line);
+    }
+    .preview-note { font-size: 0.76rem; color: var(--muted); margin: 0; font-style: italic; }
+
+    /* Collapsible white-label branding */
+    .branding-details {
+      margin-top: 12px;
+      padding: 0;
       border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      overflow: hidden;
     }
-    .preview-note {
-      font-size: 0.76rem;
+    .branding-details summary {
+      cursor: pointer;
+      padding: 10px 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
       color: var(--muted);
-      margin: 0;
-      font-style: italic;
+      list-style: none;
     }
+    .branding-details summary::-webkit-details-marker { display: none; }
+    .branding-details summary::before { content: "▸ "; color: var(--accent-2); }
+    .branding-details[open] summary::before { content: "▾ "; }
+    .branding-details .white-label-row {
+      padding: 0 14px 14px;
+      margin-top: 0;
+    }
+
     @media (max-width: 640px) {
       .preview-card { padding: 18px; }
       .preview-score { font-size: 1.7rem; }
@@ -238,11 +224,14 @@
             </p>
           </div>
 
-          <!-- White-label (optional) -->
-          <div class="white-label-row">
-            <input id="freelancerName" type="text" placeholder="Your name / agency (optional — for PDF report)" />
-            <input id="clientName" type="text" placeholder="Client name (optional — for PDF report)" />
-          </div>
+          <!-- White-label (optional, collapsible) -->
+          <details class="branding-details">
+            <summary>Add your branding for the PDF report (optional)</summary>
+            <div class="white-label-row">
+              <input id="freelancerName" type="text" placeholder="Your name / agency (optional — for PDF report)" />
+              <input id="clientName" type="text" placeholder="Client name (optional — for PDF report)" />
+            </div>
+          </details>
 
           <div class="actions">
             <button id="checkBtn" class="btn-primary" type="button">Check My Website</button>
@@ -384,7 +373,7 @@
         </details>
         <details>
           <summary>How does the White-label PDF report work?</summary>
-          <p>Enter your name/agency and client name (optional), then press Download PDF Report. The browser print dialog lets you save a clean report with your branding.</p>
+          <p>Open “Add your branding for the PDF report (optional)”, enter your name/agency and client name, then press Download PDF Report. The browser print dialog lets you save a clean report with your branding.</p>
         </details>
         <details>
           <summary>How is the price range in the Listing Generator calculated?</summary>
