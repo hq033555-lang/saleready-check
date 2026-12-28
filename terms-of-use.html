@@ -54,11 +54,11 @@
         <a href="./terms-of-use.html">Terms</a>
         <a href="./contact.html">Contact</a>
       </nav>
-      <button id="menuOpenBtn" class="menu-toggle" type="button" aria-label="Open menu">☰</button>
+      <button id="menuOpenBtn" class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileDrawer">☰</button>
     </div>
   </header>
 
-  <aside id="mobileDrawer" class="mobile-drawer" aria-hidden="true">
+  <aside id="mobileDrawer" class="mobile-drawer" aria-hidden="true" aria-label="Mobile navigation">
     <button id="menuCloseBtn" class="menu-close" type="button" aria-label="Close menu">✕</button>
     <a href="./index.html">Home</a>
     <a href="./index.html#checker">Check</a>
@@ -155,11 +155,25 @@
         document.body.appendChild(backdrop);
       }
 
+      var getFocusables = function () {
+        return drawer.querySelectorAll('a[href], button:not([disabled])');
+      };
+
       function setOpen(open) {
         drawer.classList.toggle("is-open", open);
         backdrop.classList.toggle("is-open", open);
         drawer.setAttribute("aria-hidden", open ? "false" : "true");
+        openBtn.setAttribute("aria-expanded", open ? "true" : "false");
         document.body.style.overflow = open ? "hidden" : "";
+
+        if (open) {
+          var f = getFocusables();
+          if (f.length) {
+            setTimeout(function () { f[0].focus(); }, 30);
+          }
+        } else {
+          openBtn.focus();
+        }
       }
 
       openBtn.addEventListener("click", function () { setOpen(true); });
@@ -167,7 +181,28 @@
       backdrop.addEventListener("click", function () { setOpen(false); });
 
       document.addEventListener("keydown", function (e) {
-        if (e.key === "Escape" && drawer.classList.contains("is-open")) setOpen(false);
+        var isOpen = drawer.classList.contains("is-open");
+        if (e.key === "Escape" && isOpen) {
+          setOpen(false);
+          return;
+        }
+        if (e.key === "Tab" && isOpen) {
+          var f = getFocusables();
+          if (!f.length) return;
+          var first = f[0];
+          var last = f[f.length - 1];
+          if (e.shiftKey) {
+            if (document.activeElement === first) {
+              e.preventDefault();
+              last.focus();
+            }
+          } else {
+            if (document.activeElement === last) {
+              e.preventDefault();
+              first.focus();
+            }
+          }
+        }
       });
 
       drawer.querySelectorAll("a").forEach(function (link) {
