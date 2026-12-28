@@ -79,6 +79,16 @@
       <h1 class="contact-title">Contact</h1>
       <p class="contact-lead">Questions, feedback, or support — send a message and we’ll reply by email.</p>
 
+      <!-- ============================================================
+           BUYER SETUP (OPTIONAL)
+           1) Get a free access key from https://web3forms.com/
+           2) Scroll to the <script> at the bottom of this file.
+           3) Replace 'YOUR_WEB3FORMS_ACCESS_KEY' with your real key.
+           4) Replace 'hello@example.com' with your real email address
+              (used as a fallback if the key is missing).
+           If no key is set, the form opens the visitor's email app.
+           See README.md → "How to connect the contact form".
+           ============================================================ -->
       <form id="contactForm" class="contact-card">
         <div class="field-group">
           <label for="name">Your name</label>
@@ -130,9 +140,20 @@
   </footer>
 
   <script>
-    // ---- Buyer setup (optional) ----
-    // To enable direct sending via Web3Forms, replace WEB3FORMS_KEY with your free key from web3forms.com
-    // If no key is set, the form will open the visitor's email app using CONTACT_EMAIL as fallback.
+    // ============================================================
+    // BUYER SETUP (OPTIONAL) — Contact form
+    // ------------------------------------------------------------
+    // STEP 1: Go to https://web3forms.com/ and enter your email
+    //         to get a free access key. Copy it.
+    // STEP 2: Replace the value of WEB3FORMS_KEY below with your key.
+    // STEP 3: Replace CONTACT_EMAIL below with your real email address.
+    //
+    // - With a valid key  → the form sends directly via Web3Forms.
+    // - Without a key     → the form opens the visitor's email app
+    //                       using CONTACT_EMAIL as the recipient.
+    //
+    // Full guide: README.md → "How to connect the contact form".
+    // ============================================================
     var WEB3FORMS_KEY = 'YOUR_WEB3FORMS_ACCESS_KEY';
     var CONTACT_EMAIL = 'hello@example.com';
 
@@ -169,11 +190,9 @@
           if (open) {
             var f = getFocusables();
             if (f.length) {
-              // small delay so display:flex applies before focus
               setTimeout(function () { f[0].focus(); }, 30);
             }
           } else {
-            // Return focus to the menu button on close
             openBtn.focus();
           }
         };
