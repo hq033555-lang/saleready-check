@@ -81,6 +81,15 @@ SaleReady Check is a simple, honest pre-sale audit tool for websites built with 
 This section is for the **buyer / new owner** of SaleReady Check. Follow these steps to make the tool fully yours.
 
 ### 1. Rebrand (exact steps)
+**Quick Find & Replace (do this first):**
+
+| Find | Replace with |
+|---|---|
+| `SaleReady Check` | Your brand name |
+| `SaleReady` (in footer-giant) | Your short brand name |
+| `https://hq033555-lang.github.io/saleready-check/` | Your live URL |
+| `hello@example.com` | Your contact email |
+| `YOUR_WEB3FORMS_ACCESS_KEY` | Your Web3Forms key (optional) |
 
 All brand text is in `index.html`, `privacy-policy.html`, `terms-of-use.html`, and `contact.html`.
 
