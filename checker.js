@@ -331,38 +331,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // Helper for number inputs
+  // Helper for number inputs (inputs are now static HTML inside #listingBlock)
   function getNum(id) {
     const el = document.getElementById(id);
     return Math.max(0, Number(el?.value) || 0);
-  }
-
-  // Setup listing inputs inside #listingBlock
-  if (listingBlock && !document.getElementById("listingInputs")) {
-    const inputsWrap = document.createElement("div");
-    inputsWrap.id = "listingInputs";
-    inputsWrap.className = "listing-inputs";
-    inputsWrap.innerHTML = `
-      <div class="listing-input-group">
-        <label for="hoursInput">Hours spent building</label>
-        <input id="hoursInput" type="number" min="0" placeholder="e.g. 20" />
-      </div>
-      <div class="listing-input-group">
-        <label for="visitorsInput">Monthly visitors</label>
-        <input id="visitorsInput" type="number" min="0" placeholder="e.g. 1000" />
-      </div>
-      <div class="listing-input-group">
-        <label for="profitInput">Monthly profit ($)</label>
-        <input id="profitInput" type="number" min="0" placeholder="e.g. 50" />
-      </div>
-    `;
-
-    const note = listingBlock.querySelector(".listing-note");
-    if (note && note.nextSibling) {
-      listingBlock.insertBefore(inputsWrap, note.nextSibling);
-    } else {
-      listingBlock.prepend(inputsWrap);
-    }
   }
 
   function updateListingOutput() {
