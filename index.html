@@ -190,7 +190,7 @@
             <li>❌ 1 placeholder link found (#)</li>
           </ul>
           <p class="preview-note">
-            Sample preview only. Your real report includes the fix order, ready-made code snippets with Copy buttons, a white-label PDF, and a sale listing generator.
+            Sample preview only. Your real report includes the full checklist, prioritized fix order with ready-made code snippets, a white-label PDF, and a sale listing generator.
           </p>
         </div>
       </div>
@@ -233,6 +233,8 @@
             </div>
           </details>
 
+          <div id="inputError" class="inline-error hidden" role="alert"></div>
+
           <div class="actions">
             <button id="checkBtn" class="btn-primary" type="button">Check My Website</button>
             <button id="demoBtn" class="btn-secondary" type="button">Try Demo Code</button>
@@ -250,7 +252,8 @@
           </div>
 
           <div id="loadingState" class="loading-state hidden">
-            <p>Checking your website…</p>
+            <div class="spinner" aria-hidden="true"></div>
+            <p>Analyzing your website code…</p>
           </div>
 
           <div id="resultArea" class="result-area hidden">
@@ -268,17 +271,7 @@
             </div>
 
             <div class="report-block">
-              <h2>2. Sale Ready Check</h2>
-              <div class="ready-grid">
-                <div>
-                  <h3>What’s ready</h3>
-                  <ul id="readyList" class="issue-list good"></ul>
-                </div>
-                <div>
-                  <h3>What’s weak</h3>
-                  <ul id="weakList" class="issue-list bad"></ul>
-                </div>
-              </div>
+              <h2>2. Sale-Ready Action Plan</h2>
               <h3>Fix order</h3>
               <ol id="fixList" class="fix-list"></ol>
             </div>
