@@ -3,7 +3,7 @@
   --surface: #111A2E;
   --surface-2: #17233D;
   --ink: #F8FAFC;
-  --muted: #94A3B8;
+  --muted: #A8B7CE;
   --line: #24324D;
   --accent: #3B82F6;
   --accent-2: #22D3EE;
@@ -31,6 +31,13 @@ body {
   font-family: var(--font-sans);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Accessible focus outline for keyboard users */
+:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
+  border-radius: 6px;
 }
 
 .container { width: min(1120px, 92vw); margin-inline: auto; }
@@ -111,13 +118,14 @@ body {
 /* Tabs */
 .tabs {
   display: flex; gap: 6px; background: var(--surface-2);
-  padding: 4px; border-radius: 999px; margin-bottom: 16px;
+  padding: 4px; border-radius: 999px; margin-bottom: 18px;
 }
 .tab {
   flex: 1; border: 0; background: transparent;
-  padding: 9px 14px; border-radius: 999px;
+  padding: 10px 14px; border-radius: 999px;
   font: inherit; font-size: 0.88rem; font-weight: 600;
   color: var(--muted); cursor: pointer; transition: all 0.2s;
+  min-height: 40px;
 }
 .tab.is-active { background: var(--accent); color: #fff; box-shadow: var(--shadow-sm); }
 
@@ -138,27 +146,28 @@ textarea:focus, input:focus {
   outline: none; border-color: var(--accent);
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
 }
-.field-note { font-size: 0.82rem; color: var(--muted); margin: 10px 0 0; }
+.field-note { font-size: 0.82rem; color: var(--muted); margin: 10px 0 0; line-height: 1.55; }
 
-.api-row { margin-top: 14px; }
+.api-row { margin-top: 16px; }
 
-/* White-label row */
+/* White-label row (spacing improved) */
 .white-label-row {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 10px;
-  margin-top: 10px;
+  gap: 12px;
+  margin-top: 12px;
 }
 @media (min-width: 600px) {
-  .white-label-row { grid-template-columns: 1fr 1fr; }
+  .white-label-row { grid-template-columns: 1fr 1fr; gap: 14px; }
 }
 
-.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .btn-primary, .btn-secondary {
   font: inherit; font-weight: 600; cursor: pointer;
   border-radius: 999px; padding: 12px 22px;
   transition: transform 0.15s, box-shadow 0.2s, background 0.2s;
   border: 1px solid transparent;
+  min-height: 44px;
 }
 .btn-primary {
   background: linear-gradient(135deg, #3B82F6, #2563EB);
@@ -175,7 +184,7 @@ textarea:focus, input:focus {
   color: var(--accent-2); font: inherit; font-weight: 600;
   text-decoration: underline; cursor: pointer;
 }
-.disclaimer-mini { font-size: 0.8rem; color: var(--muted); margin: 14px 0 0; }
+.disclaimer-mini { font-size: 0.8rem; color: var(--muted); margin: 16px 0 0; line-height: 1.5; }
 
 /* Inline error box */
 .inline-error {
@@ -247,6 +256,7 @@ textarea:focus, input:focus {
   font-size: 0.9rem; color: var(--muted);
   padding: 10px 12px; border-radius: var(--radius-sm);
   background: var(--bg); border: 1px solid var(--line);
+  line-height: 1.5;
 }
 .issue-list li.check-pass {
   border-color: rgba(16,185,129,0.35);
@@ -264,7 +274,7 @@ textarea:focus, input:focus {
 .ready-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
 
 .fix-list { margin: 8px 0 0; padding-left: 20px; color: var(--muted); font-size: 0.92rem; }
-.fix-list li { margin-bottom: 6px; }
+.fix-list li { margin-bottom: 8px; line-height: 1.55; }
 
 .ai-block { border-top: 1px solid var(--line); margin-top: 22px; }
 .ai-output {
@@ -276,13 +286,13 @@ textarea:focus, input:focus {
 
 /* Sale Listing Generator */
 .listing-block { border-top: 1px solid var(--line); margin-top: 22px; }
-.listing-note { color: var(--muted); font-size: 0.9rem; margin: 0 0 14px; }
+.listing-note { color: var(--muted); font-size: 0.9rem; margin: 0 0 16px; line-height: 1.55; }
 .listing-item {
   background: var(--bg);
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  padding: 14px 16px;
-  margin-bottom: 12px;
+  padding: 16px 18px;
+  margin-bottom: 14px;
 }
 .listing-item h3 {
   margin: 0 0 8px;
@@ -294,8 +304,8 @@ textarea:focus, input:focus {
 .listing-text {
   color: var(--ink);
   font-size: 0.95rem;
-  line-height: 1.55;
-  margin: 0 0 8px;
+  line-height: 1.6;
+  margin: 0 0 10px;
   white-space: pre-wrap;
 }
 
@@ -320,13 +330,13 @@ textarea:focus, input:focus {
   display: block; font-size: 0.78rem; letter-spacing: 0.1em;
   text-transform: uppercase; color: var(--accent-2); margin-bottom: 6px;
 }
-.step p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+.step p { margin: 0; color: var(--muted); font-size: 0.92rem; line-height: 1.55; }
 
 details {
   border-top: 1px solid var(--line); padding: 14px 0;
 }
-details summary { cursor: pointer; font-weight: 600; color: var(--ink); }
-details p { color: var(--muted); margin: 8px 0 0; font-size: 0.92rem; }
+details summary { cursor: pointer; font-weight: 600; color: var(--ink); padding: 4px 0; }
+details p { color: var(--muted); margin: 8px 0 0; font-size: 0.92rem; line-height: 1.6; }
 
 /* Footer */
 .site-footer {
@@ -343,7 +353,7 @@ details p { color: var(--muted); margin: 8px 0 0; font-size: 0.92rem; }
 .footer-links { display: flex; flex-wrap: wrap; gap: 18px; }
 .footer-links a { color: var(--muted); text-decoration: none; transition: color 0.2s; }
 .footer-links a:hover { color: var(--ink); }
-.footer-note { margin: 4px 0 0; max-width: 44ch; }
+.footer-note { margin: 4px 0 0; max-width: 44ch; line-height: 1.55; }
 
 /* Giant watermark-style brand name (Adobe-like) */
 .footer-giant {
@@ -389,8 +399,8 @@ details p { color: var(--muted); margin: 8px 0 0; font-size: 0.92rem; }
   body { background: #fff !important; color: #000 !important; }
   .site-header, .input-panel, .report-actions, .site-footer,
   .info-section, .hero, .tabs, .api-row, .white-label-row,
-  .disclaimer-mini, #aiBlock, #listingBlock, .drawer-backdrop,
-  .inline-error, .preview-section { display: none !important; }
+  .branding-details, .disclaimer-mini, #aiBlock, #listingBlock,
+  .drawer-backdrop, .inline-error, .preview-section { display: none !important; }
 
   .report-panel {
     border: 0 !important;
@@ -439,7 +449,7 @@ details p { color: var(--muted); margin: 8px 0 0; font-size: 0.92rem; }
   display: inline-flex; align-items: center; justify-content: center;
   background: transparent; border: 1px solid var(--line);
   color: var(--ink); font-size: 1.2rem; cursor: pointer;
-  width: 40px; height: 40px; border-radius: 8px;
+  width: 42px; height: 42px; border-radius: 8px;
   transition: border-color 0.2s, background 0.2s;
 }
 .menu-toggle:hover { border-color: var(--accent); background: var(--accent-soft); }
@@ -477,7 +487,7 @@ details p { color: var(--muted); margin: 8px 0 0; font-size: 0.92rem; }
   color: var(--ink);
   text-decoration: none;
   font-size: 1.05rem;
-  padding: 8px 0;
+  padding: 10px 0;
   border-bottom: 1px solid var(--line);
 }
 .mobile-drawer a:hover { color: var(--accent-2); }
@@ -486,13 +496,13 @@ details p { color: var(--muted); margin: 8px 0 0; font-size: 0.92rem; }
   background: transparent;
   border: 1px solid var(--line);
   color: var(--ink);
-  width: 36px; height: 36px;
+  width: 38px; height: 38px;
   border-radius: 8px;
   font-size: 1rem;
   cursor: pointer;
 }
 
-/* Dynamic number inputs + listing generator inputs grid */
+/* Dynamic number inputs + listing generator inputs grid (spacing improved) */
 input[type="number"] {
   width: 100%; font: inherit; color: var(--ink);
   background: var(--bg); border: 1px solid var(--line);
@@ -507,9 +517,9 @@ input[type="number"]:focus {
 .listing-inputs {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 12px;
-  margin: 14px 0 16px;
-  padding: 14px;
+  gap: 14px;
+  margin: 16px 0 18px;
+  padding: 16px;
   background: var(--surface-2);
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
@@ -517,7 +527,7 @@ input[type="number"]:focus {
 @media (min-width: 600px) {
   .listing-inputs { grid-template-columns: repeat(3, 1fr); }
 }
-.listing-input-group { display: grid; gap: 6px; }
+.listing-input-group { display: grid; gap: 8px; }
 .listing-input-group label {
   font-size: 0.76rem;
   font-weight: 600;
@@ -526,6 +536,6 @@ input[type="number"]:focus {
   color: var(--muted);
 }
 .listing-input-group input[type="number"] {
-  padding: 10px 12px;
+  padding: 11px 12px;
   font-size: 0.9rem;
 }
