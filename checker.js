@@ -1,4 +1,4 @@
-// SaleReady Check — rule-based checker + one-click fix + optional Gemini AI deep check
+// SaleReady Check — rule-based checker + one-click fix + white-label PDF + listing generator + optional Gemini AI deep check
 
 document.addEventListener("DOMContentLoaded", () => {
   const tabCode = document.getElementById("tabCode");
@@ -23,6 +23,11 @@ document.addEventListener("DOMContentLoaded", () => {
   const fixList = document.getElementById("fixList");
   const aiBlock = document.getElementById("aiBlock");
   const aiOutput = document.getElementById("aiOutput");
+  const listingBlock = document.getElementById("listingBlock");
+  const listingTitle = document.getElementById("listingTitle");
+  const listingDescription = document.getElementById("listingDescription");
+  const listingPrice = document.getElementById("listingPrice");
+  const listingBtn = document.getElementById("listingBtn");
   const printBtn = document.getElementById("printBtn");
   const retakeBtn = document.getElementById("retakeBtn");
   const yearEl = document.getElementById("year");
@@ -30,6 +35,8 @@ document.addEventListener("DOMContentLoaded", () => {
   if (yearEl) yearEl.textContent = new Date().getFullYear();
 
   let mode = "code";
+  let lastScore = 0;
+  let lastIssues = [];
 
   // Tabs
   tabCode.addEventListener("click", () => switchTab("code"));
@@ -130,6 +137,7 @@ document.addEventListener("DOMContentLoaded", () => {
     linkInput.value = "";
     apiKeyInput.value = "";
     aiBlock.classList.add("hidden");
+    if (listingBlock) listingBlock.classList.add("hidden");
 
     const header = document.getElementById("printHeader");
     if (header) header.remove();
@@ -172,20 +180,101 @@ document.addEventListener("DOMContentLoaded", () => {
     const passed = issues.reduce((sum, i) => sum + (i.passed ? i.weight : 0), 0);
     const score = Math.round((passed / total) * 100);
 
+    lastScore = score;
+    lastIssues = issues;
+
     renderReport(score, issues);
 
-    // Remove any old print header
     const oldHeader = document.getElementById("printHeader");
     if (oldHeader) oldHeader.remove();
 
     loadingState.classList.add("hidden");
     resultArea.classList.remove("hidden");
 
+    if (listingBlock) listingBlock.classList.add("hidden");
+
     if (apiKey) {
       runAI(html, apiKey, score);
     } else {
       aiBlock.classList.add("hidden");
     }
+  }
+
+  // Helper for inputs
+  function getNum(id) {
+    const el = document.getElementById(id);
+    return Math.max(0, Number(el?.value) || 0);
+  }
+
+  // Dynamic inputs before listingBtn
+  if (listingBtn) {
+    [
+      ["hoursInput", "Hours spent building"],
+      ["visitorsInput", "Monthly visitors"],
+      ["profitInput", "Monthly profit ($)"]
+    ].forEach(([id, text]) => {
+      const label = document.createElement("label");
+      label.textContent = text + " ";
+      label.style.display = "block";
+      const input = document.createElement("input");
+      input.type = "number";
+      input.min = "0";
+      input.id = id;
+      label.appendChild(input);
+      listingBtn.before(label);
+    });
+  }
+
+  // Generate Sale Listing
+  if (listingBtn) {
+    listingBtn.addEventListener("click", () => {
+      const { title, description, price } = buildListing(lastScore, lastIssues);
+      listingTitle.textContent = title;
+      listingDescription.textContent = description;
+      listingPrice.textContent = price;
+      listingBlock.classList.remove("hidden");
+      listingBlock.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
+
+  function buildListing(score, issues) {
+    const passedCount = issues.filter(i => i.passed).length;
+    const failedCount = issues.filter(i => !i.passed).length;
+
+    // Title
+    let title;
+    if (score >= 80) {
+      title = "Ready-to-Launch Website — Clean Code, High Sale-Readiness Score";
+    } else if (score >= 55) {
+      title = "Almost-Ready Website — Clean Structure, Small Fixes Needed";
+    } else {
+      title = "Website Starter Asset — Needs Fixes, Perfect for Freelancers";
+    }
+
+    // Description
+    const issuesSummary = failedCount === 0
+      ? "All core checks passed."
+      : `${failedCount} issue(s) found and documented with ready-made fix code.`;
+
+    const description =
+      `A ready-to-launch website asset reviewed with SaleReady Check.\n\n` +
+      `Sale-Readiness Score: ${score}/100.\n` +
+      `Checks passed: ${passedCount} | Issues found: ${failedCount}.\n` +
+      `${issuesSummary}\n\n` +
+      `Includes structured HTML/CSS/JS, clean layout, meta tags, and privacy/terms structure. ` +
+      `Suitable for freelancers, agencies, or personal brand builders who want a fast start.`;
+
+    // Price Range (dynamic, based on inputs)
+    const base = score >= 80 ? 100 : score >= 55 ? 60 : 30;
+    const hours = getNum("hoursInput");
+    const visitors = getNum("visitorsInput");
+    const profit = getNum("profitInput");
+
+    const mid = base + hours * 5 + (visitors / 1000) * 20 + profit * 24;
+    const round = n => Math.round(n / 5) * 5;
+    const price = `$${round(mid * 0.75)} – $${round(mid * 1.25)} (rough estimate, not a guarantee)`;
+
+    return { title, description, price };
   }
 
   // Rule-based checks
@@ -432,4 +521,13 @@ ${html.slice(0, 8000)}`;
       aiOutput.textContent = "AI check failed. Please verify your Gemini API key and internet connection.";
     }
   }
+
+  // Copy button support for listing items (data-copy="listingTitle" etc.)
+  document.querySelectorAll('[data-copy]').forEach(btn => {
+    btn.addEventListener("click", () => {
+      const id = btn.getAttribute("data-copy");
+      const el = document.getElementById(id);
+      if (el) copyText(el.textContent.trim(), btn);
+    });
+  });
 });
