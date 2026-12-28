@@ -177,11 +177,42 @@ textarea:focus, input:focus {
 }
 .disclaimer-mini { font-size: 0.8rem; color: var(--muted); margin: 14px 0 0; }
 
+/* Inline error box */
+.inline-error {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bad-bg);
+  border: 1px solid rgba(244, 63, 94, 0.4);
+  color: #FDA4AF;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
 /* Report panel */
 .empty-state, .loading-state { text-align: center; padding: 32px 8px; }
 .empty-title { font-size: 1.4rem; font-weight: 700; margin: 0 0 6px; }
 .empty-sub { color: var(--muted); margin: 0; font-size: 0.92rem; }
-.loading-state p { color: var(--muted); margin: 0; }
+.loading-state p { color: var(--muted); margin: 0; font-size: 0.92rem; }
+
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 40px 8px;
+}
+.spinner {
+  width: 36px; height: 36px;
+  border: 3px solid var(--line);
+  border-top-color: var(--accent-2);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
 
 .score-header {
   display: flex; align-items: center; justify-content: space-between;
@@ -216,6 +247,16 @@ textarea:focus, input:focus {
   font-size: 0.9rem; color: var(--muted);
   padding: 10px 12px; border-radius: var(--radius-sm);
   background: var(--bg); border: 1px solid var(--line);
+}
+.issue-list li.check-pass {
+  border-color: rgba(16,185,129,0.35);
+  background: var(--good-bg);
+  color: #6EE7B7;
+}
+.issue-list li.check-fail {
+  border-color: rgba(244,63,94,0.35);
+  background: var(--bad-bg);
+  color: #FDA4AF;
 }
 .issue-list.good li { border-color: rgba(16,185,129,0.35); background: var(--good-bg); color: #6EE7B7; }
 .issue-list.bad li { border-color: rgba(244,63,94,0.35); background: var(--bad-bg); color: #FDA4AF; }
@@ -340,6 +381,7 @@ details p { color: var(--muted); margin: 8px 0 0; font-size: 0.92rem; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .btn-primary:hover { transform: none; }
+  .spinner { animation: none; }
 }
 
 /* Print styles for white-label PDF report */
@@ -347,7 +389,8 @@ details p { color: var(--muted); margin: 8px 0 0; font-size: 0.92rem; }
   body { background: #fff !important; color: #000 !important; }
   .site-header, .input-panel, .report-actions, .site-footer,
   .info-section, .hero, .tabs, .api-row, .white-label-row,
-  .disclaimer-mini, #aiBlock, #listingBlock, .drawer-backdrop { display: none !important; }
+  .disclaimer-mini, #aiBlock, #listingBlock, .drawer-backdrop,
+  .inline-error, .preview-section { display: none !important; }
 
   .report-panel {
     border: 0 !important;
@@ -383,7 +426,9 @@ details p { color: var(--muted); margin: 8px 0 0; font-size: 0.92rem; }
 
   .report-block h2 { font-size: 16px; margin-top: 16px; }
   .report-block h3 { font-size: 13px; }
-  .issue-list li { color: #000 !important; border: 1px solid #ccc !important; background: #fafafa !important; font-size: 12px; }
+  .issue-list li,
+  .issue-list li.check-pass,
+  .issue-list li.check-fail { color: #000 !important; border: 1px solid #ccc !important; background: #fafafa !important; font-size: 12px; }
   .fix-list li { color: #000 !important; font-size: 12px; margin-bottom: 10px; }
   .fix-list pre { background: #f3f3f3 !important; border: 1px solid #ddd !important; color: #000 !important; font-size: 11px; }
   .btn-link { display: none !important; }
