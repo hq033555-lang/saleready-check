@@ -284,7 +284,24 @@
             <!-- Sale Listing Generator -->
             <div id="listingBlock" class="report-block listing-block hidden">
               <h2>Sale Listing Generator</h2>
-              <p class="listing-note">Use these ready-made lines to list this website on marketplaces (Threads, Fiverr, Facebook, etc.).</p>
+              <p class="listing-note">Optionally add a few details for a more tailored estimate, then use the ready-made lines to list this website on marketplaces.</p>
+
+              <!-- Static listing inputs (shown when listingBlock is visible) -->
+              <div id="listingInputs" class="listing-inputs">
+                <div class="listing-input-group">
+                  <label for="hoursInput">Hours spent building</label>
+                  <input id="hoursInput" type="number" min="0" placeholder="e.g. 20" />
+                </div>
+                <div class="listing-input-group">
+                  <label for="visitorsInput">Monthly visitors</label>
+                  <input id="visitorsInput" type="number" min="0" placeholder="e.g. 1000" />
+                </div>
+                <div class="listing-input-group">
+                  <label for="profitInput">Monthly profit ($)</label>
+                  <input id="profitInput" type="number" min="0" placeholder="e.g. 50" />
+                </div>
+              </div>
+
               <div class="listing-item">
                 <h3>Title</h3>
                 <p id="listingTitle" class="listing-text"></p>
@@ -401,7 +418,7 @@
         </div>
       </div>
 
-      <!-- Giant brand name: now "SaleReady" (fits mobile, no cut) -->
+      <!-- Giant brand name: rebrandable (see README) -->
       <div class="footer-giant" aria-hidden="true">SaleReady</div>
 
       <div class="footer-bottom">
@@ -424,7 +441,7 @@
 
       var backdrop = document.getElementById("drawerBackdrop");
       if (!backdrop) {
-        backdrop = document.createElement("div");
+       backdrop = document.createElement("div");
         backdrop.id = "drawerBackdrop";
         backdrop.className = "drawer-backdrop";
         document.body.appendChild(backdrop);
