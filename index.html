@@ -29,7 +29,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
 
-  <!-- Footer giant brand name fix (bright, clear, no cut) -->
+  <!-- Footer giant brand name fix + sample preview card -->
   <style>
     .footer-giant {
       margin-top: 32px;
@@ -48,6 +48,96 @@
       white-space: nowrap;
       padding: 0 8px;
       opacity: 0.98;
+    }
+
+    /* Sample report preview (hero) */
+    .preview-section {
+      padding: 8px 0 24px;
+    }
+    .preview-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 12px;
+      font-weight: 600;
+    }
+    .preview-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-md);
+      max-width: 640px;
+    }
+    .preview-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 14px;
+    }
+    .preview-eyebrow {
+      font-size: 0.68rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent-2);
+      margin: 0 0 4px;
+      font-weight: 600;
+    }
+    .preview-score {
+      font-size: 2rem;
+      font-weight: 800;
+      margin: 0;
+      line-height: 1;
+      background: linear-gradient(135deg, #3B82F6, #22D3EE);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .preview-score span {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 500;
+      -webkit-text-fill-color: var(--muted);
+    }
+    .preview-verdict {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--warn-bg);
+      color: var(--warn);
+      white-space: nowrap;
+    }
+    .preview-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 12px;
+      display: grid;
+      gap: 6px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+    .preview-list li {
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+    }
+    .preview-note {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin: 0;
+      font-style: italic;
+    }
+    @media (max-width: 640px) {
+      .preview-card { padding: 18px; }
+      .preview-score { font-size: 1.7rem; }
     }
   </style>
 </head>
@@ -93,6 +183,30 @@
         <p class="hero-lead">
           Paste your website code or link and get an instant, honest report: what is working, what is weak, and the exact fix order — before a buyer sees it.
         </p>
+      </div>
+    </section>
+
+    <!-- Sample report preview -->
+    <section class="preview-section" aria-label="Sample report preview">
+      <div class="container">
+        <p class="preview-label">Sample report preview</p>
+        <div class="preview-card">
+          <div class="preview-header">
+            <div>
+              <p class="preview-eyebrow">Sale-Ready Score</p>
+              <p class="preview-score">78<span>/100</span></p>
+            </div>
+            <span class="preview-verdict">Almost ready — fix these first</span>
+          </div>
+          <ul class="preview-list">
+            <li>✅ DOCTYPE, title, and meta description present</li>
+            <li>❌ 2 images missing alt text</li>
+            <li>❌ 1 placeholder link found (#)</li>
+          </ul>
+          <p class="preview-note">
+            Sample preview only. Your real report includes the fix order, ready-made code snippets with Copy buttons, a white-label PDF, and a sale listing generator.
+          </p>
+        </div>
       </div>
     </section>
 
