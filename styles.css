@@ -233,6 +233,31 @@ textarea:focus, input:focus {
   font-family: var(--font-sans);
 }
 
+/* Sale Listing Generator */
+.listing-block { border-top: 1px solid var(--line); margin-top: 22px; }
+.listing-note { color: var(--muted); font-size: 0.9rem; margin: 0 0 14px; }
+.listing-item {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+.listing-item h3 {
+  margin: 0 0 8px;
+  font-size: 0.85rem;
+  color: var(--accent-2);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.listing-text {
+  color: var(--ink);
+  font-size: 0.95rem;
+  line-height: 1.55;
+  margin: 0 0 8px;
+  white-space: pre-wrap;
+}
+
 .report-actions {
   display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
   margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line);
@@ -322,7 +347,7 @@ details p { color: var(--muted); margin: 8px 0 0; font-size: 0.92rem; }
   body { background: #fff !important; color: #000 !important; }
   .site-header, .input-panel, .report-actions, .site-footer,
   .info-section, .hero, .tabs, .api-row, .white-label-row,
-  .disclaimer-mini, #aiBlock { display: none !important; }
+  .disclaimer-mini, #aiBlock, #listingBlock { display: none !important; }
 
   .report-panel {
     border: 0 !important;
