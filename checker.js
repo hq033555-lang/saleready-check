@@ -190,10 +190,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // Download / Print report with white-label header (XSS-safe)
-  printBtn.addEventListener("click", () => {
-    const fl = freelancerNameInput?.value.trim() || "";
-    const cl = clientNameInput?.value.trim() || "";
+  // Ensure print header exists inside resultArea and is up-to-date
+  function updatePrintHeader() {
+    if (!resultArea || resultArea.classList.contains("hidden")) return;
 
     let header = document.getElementById("printHeader");
     if (!header) {
@@ -201,10 +200,11 @@ document.addEventListener("DOMContentLoaded", () => {
       header.id = "printHeader";
       header.className = "print-header";
       header.style.display = "none";
-      const reportPanel = document.getElementById("reportPanel");
-      reportPanel.insertBefore(header, reportPanel.firstChild);
+      resultArea.insertBefore(header, resultArea.firstChild);
     }
 
+    const fl = freelancerNameInput?.value.trim() || "";
+    const cl = clientNameInput?.value.trim() || "";
     const today = escapeHtml(new Date().toLocaleDateString());
     const safeFl = escapeHtml(fl);
     const safeCl = escapeHtml(cl);
@@ -218,10 +218,32 @@ document.addEventListener("DOMContentLoaded", () => {
         <div><strong>Date:</strong> ${today}</div>
       </div>
     `;
-    header.style.display = "block";
+  }
 
+  // Download / Print report button
+  printBtn.addEventListener("click", () => {
+    updatePrintHeader();
     window.print();
   });
+
+  // Also sync header on browser's native print (Ctrl+P / Share -> Print)
+  window.addEventListener("beforeprint", updatePrintHeader);
+
+  // Live update header if user edits white-label fields after report is visible
+  if (freelancerNameInput) {
+    freelancerNameInput.addEventListener("input", () => {
+      if (resultArea && !resultArea.classList.contains("hidden")) {
+        updatePrintHeader();
+      }
+    });
+  }
+  if (clientNameInput) {
+    clientNameInput.addEventListener("input", () => {
+      if (resultArea && !resultArea.classList.contains("hidden")) {
+        updatePrintHeader();
+      }
+    });
+  }
 
   retakeBtn.addEventListener("click", () => {
     resultArea.classList.add("hidden");
@@ -281,18 +303,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
       renderReport(score, issues);
 
-      const oldHeader = document.getElementById("printHeader");
-      if (oldHeader) oldHeader.remove();
-
       if (listingBlock) listingBlock.classList.add("hidden");
+
+      resultArea.classList.remove("hidden");
+
+      // Build/update print header right after result is visible
+      updatePrintHeader();
 
       if (apiKey) {
         runAI(html, apiKey, score);
       } else {
         aiBlock.classList.add("hidden");
       }
-
-      resultArea.classList.remove("hidden");
     } finally {
       loadingState.classList.add("hidden");
     }
