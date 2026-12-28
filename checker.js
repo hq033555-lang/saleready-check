@@ -95,7 +95,6 @@ document.addEventListener("DOMContentLoaded", () => {
       url = "https://" + url;
     }
 
-    // Validate URL format
     try {
       new URL(url);
     } catch (e) {
@@ -299,43 +298,67 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // Helper for inputs
+  // Helper for number inputs
   function getNum(id) {
     const el = document.getElementById(id);
     return Math.max(0, Number(el?.value) || 0);
   }
 
-  // Dynamic inputs before listingBtn
-  if (listingBtn) {
-    [
-      ["hoursInput", "Hours spent building"],
-      ["visitorsInput", "Monthly visitors"],
-      ["profitInput", "Monthly profit ($)"]
-    ].forEach(([id, text]) => {
-      if (document.getElementById(id)) return;
-      const label = document.createElement("label");
-      label.textContent = text + " ";
-      label.style.display = "block";
-      const input = document.createElement("input");
-      input.type = "number";
-      input.min = "0";
-      input.id = id;
-      label.appendChild(input);
-      listingBtn.before(label);
-    });
+  // Setup listing inputs inside #listingBlock (hidden until listing is generated)
+  if (listingBlock && !document.getElementById("listingInputs")) {
+    const inputsWrap = document.createElement("div");
+    inputsWrap.id = "listingInputs";
+    inputsWrap.className = "listing-inputs";
+    inputsWrap.innerHTML = `
+      <div class="listing-input-group">
+        <label for="hoursInput">Hours spent building</label>
+        <input id="hoursInput" type="number" min="0" placeholder="e.g. 20" />
+      </div>
+      <div class="listing-input-group">
+        <label for="visitorsInput">Monthly visitors</label>
+        <input id="visitorsInput" type="number" min="0" placeholder="e.g. 1000" />
+      </div>
+      <div class="listing-input-group">
+        <label for="profitInput">Monthly profit ($)</label>
+        <input id="profitInput" type="number" min="0" placeholder="e.g. 50" />
+      </div>
+    `;
+
+    const note = listingBlock.querySelector(".listing-note");
+    if (note && note.nextSibling) {
+      listingBlock.insertBefore(inputsWrap, note.nextSibling);
+    } else {
+      listingBlock.prepend(inputsWrap);
+    }
+  }
+
+  function updateListingOutput() {
+    const { title, description, price } = buildListing(lastScore, lastIssues);
+    listingTitle.textContent = title;
+    listingDescription.textContent = description;
+    listingPrice.textContent = price;
   }
 
   // Generate Sale Listing
   if (listingBtn) {
     listingBtn.addEventListener("click", () => {
-      const { title, description, price } = buildListing(lastScore, lastIssues);
-      listingTitle.textContent = title;
-      listingDescription.textContent = description;
-      listingPrice.textContent = price;
+      updateListingOutput();
       listingBlock.classList.remove("hidden");
       listingBlock.scrollIntoView({ behavior: "smooth", block: "start" });
     });
   }
+
+  // Live update price if inputs change while listing is visible
+  ["hoursInput", "visitorsInput", "profitInput"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.addEventListener("input", () => {
+        if (listingBlock && !listingBlock.classList.contains("hidden")) {
+          updateListingOutput();
+        }
+      });
+    }
+  });
 
   function buildListing(score, issues) {
     const passedCount = issues.filter(i => i.passed).length;
@@ -573,8 +596,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // Optional Gemini AI deep check
-    async function runAI(html, apiKey, score) {
+  // Optional Gemini AI deep check (gemini-2.0-flash)
+  async function runAI(html, apiKey, score) {
     aiBlock.classList.remove("hidden");
     aiOutput.textContent = "Running AI deep check…";
 
