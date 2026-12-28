@@ -313,3 +313,51 @@ details p { color: var(--muted); margin: 8px 0 0; font-size: 0.92rem; }
   .issue-list li { color: #000; border-color: #ccc; background: #f7f7f7; }
   .score-number { -webkit-text-fill-color: #000; color: #000; }
 }
+/* Mobile menu toggle */
+.menu-toggle {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; border: 1px solid var(--line);
+  color: var(--ink); font-size: 1.2rem; cursor: pointer;
+  width: 40px; height: 40px; border-radius: 8px;
+  transition: border-color 0.2s, background 0.2s;
+}
+.menu-toggle:hover { border-color: var(--accent); background: var(--accent-soft); }
+
+@media (min-width: 900px) {
+  .menu-toggle { display: none; }
+}
+
+/* Mobile drawer */
+.mobile-drawer {
+  position: fixed;
+  top: 0; right: 0; bottom: 0;
+  width: min(300px, 84vw);
+  background: var(--surface);
+  border-left: 1px solid var(--line);
+  padding: 24px;
+  display: none;
+  flex-direction: column;
+  gap: 14px;
+  z-index: 2000;
+  overflow-y: auto;
+  box-shadow: -10px 0 40px rgba(0,0,0,0.5);
+}
+.mobile-drawer.is-open { display: flex; }
+.mobile-drawer a {
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 1.05rem;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.mobile-drawer a:hover { color: var(--accent-2); }
+.menu-close {
+  align-self: flex-end;
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  width: 36px; height: 36px;
+  border-radius: 8px;
+  font-size: 1rem;
+  cursor: pointer;
+}
