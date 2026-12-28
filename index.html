@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SaleReady Check — Is your website ready to sell?</title>
+  <meta name="description" content="Free website sale-readiness checker. Paste your code or link and get an instant report with score, code issues, and fix order." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-logo" href="./index.html" aria-label="SaleReady Check Home">
+        <span class="brand-title">SaleReady Check</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="#checker">Check</a>
+        <a href="#how">How it works</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <p class="eyebrow">Website Sale-Readiness Auditor</p>
+        <h1 class="hero-title">Is your website <em>ready to sell?</em></h1>
+        <p class="hero-lead">
+          Paste your website code or link and get an instant, honest report: what is working, what is weak, and the exact fix order — before a buyer sees it.
+        </p>
+      </div>
+    </section>
+
+    <section id="checker" class="checker-section">
+      <div class="container checker-layout">
+
+        <div class="input-panel">
+          <div class="tabs" role="tablist" aria-label="Check mode">
+            <button class="tab is-active" id="tabCode" role="tab" aria-selected="true" aria-controls="panelCode" type="button">Paste Code</button>
+            <button class="tab" id="tabLink" role="tab" aria-selected="false" aria-controls="panelLink" type="button">Paste Link</button>
+          </div>
+
+          <div id="panelCode" class="tab-panel is-active" role="tabpanel" aria-labelledby="tabCode">
+            <label for="codeInput" class="sr-only">Paste your HTML code</label>
+            <textarea id="codeInput" rows="10" placeholder="Paste your full HTML code here (including <!DOCTYPE html> ... </html>)"></textarea>
+          </div>
+
+          <div id="panelLink" class="tab-panel" role="tabpanel" aria-labelledby="tabLink">
+            <label for="linkInput" class="sr-only">Paste your website link</label>
+            <input id="linkInput" type="url" placeholder="https://your-website.com" />
+            <p class="field-note">Note: Some websites block external checks. If the link check fails, please paste your code instead.</p>
+          </div>
+
+          <div class="api-row">
+            <label for="apiKey" class="sr-only">Gemini API Key (optional)</label>
+            <input id="apiKey" type="password" placeholder="Gemini API Key (optional — for AI deep check)" autocomplete="off" />
+          </div>
+
+          <div class="actions">
+            <button id="checkBtn" class="btn-primary" type="button">Check My Website</button>
+            <button id="demoBtn" class="btn-secondary" type="button">Try Demo Code</button>
+          </div>
+
+          <p class="disclaimer-mini">
+            Checks run in your browser. Nothing is stored on a server. No login required.
+          </p>
+        </div>
+
+        <div id="reportPanel" class="report-panel" aria-live="polite">
+          <div class="empty-state" id="emptyState">
+            <p class="empty-title">Your report will appear here.</p>
+            <p class="empty-sub">Paste your code or link, then press “Check My Website”.</p>
+          </div>
+
+          <div id="loadingState" class="loading-state hidden">
+            <p>Checking your website…</p>
+          </div>
+
+          <div id="resultArea" class="result-area hidden">
+            <div class="score-header">
+              <div>
+                <p class="eyebrow">Sale-Ready Score</p>
+                <p class="score-number" id="scoreNumber">0<span>/100</span></p>
+              </div>
+              <div class="verdict-badge" id="verdictBadge">Not checked yet</div>
+            </div>
+
+            <div class="report-block">
+              <h2>1. Code Check</h2>
+              <ul id="codeIssues" class="issue-list"></ul>
+            </div>
+
+            <div class="report-block">
+              <h2>2. Sale Ready Check</h2>
+              <div class="ready-grid">
+                <div>
+                  <h3>What’s ready</h3>
+                  <ul id="readyList" class="issue-list good"></ul>
+                </div>
+                <div>
+                  <h3>What’s weak</h3>
+                  <ul id="weakList" class="issue-list bad"></ul>
+                </div>
+              </div>
+              <h3>Fix order</h3>
+              <ol id="fixList" class="fix-list"></ol>
+            </div>
+
+            <div id="aiBlock" class="report-block ai-block hidden">
+              <h2>AI Deep Check</h2>
+              <div id="aiOutput" class="ai-output"></div>
+            </div>
+
+            <div class="report-actions">
+              <button id="printBtn" class="btn-secondary" type="button">Download / Print Report</button>
+              <button id="retakeBtn" class="btn-link" type="button">Check another website</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <section id="how" class="info-section">
+      <div class="container">
+        <h2>How it works</h2>
+        <div class="steps">
+          <div class="step">
+            <strong>01 • Paste</strong>
+            <p>Paste your HTML code or website link. No login, no signup.</p>
+          </div>
+          <div class="step">
+            <strong>02 • Rule-based checks</strong>
+            <p>We scan for meta tags, broken or placeholder links, privacy policy, alt text, heading structure, and leftover “TODO” notes.</p>
+          </div>
+          <div class="step">
+            <strong>03 • Score &amp; Fix order</strong>
+            <p>Get a score out of 100, what is ready, what is weak, and the exact order to fix things before selling.</p>
+          </div>
+          <div class="step">
+            <strong>04 • AI Deep Check (optional)</strong>
+            <p>Add your free Gemini API key for a short qualitative review. Without a key, the rule-based report still works.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="info-section alt">
+      <div class="container narrow">
+        <h2>Frequently asked questions</h2>
+        <details>
+          <summary>Is the check really free?</summary>
+          <p>Yes. The rule-based check runs entirely in your browser and is free. The optional AI deep check uses your own free Gemini API key.</p>
+        </details>
+        <details>
+          <summary>Does the tool store my code?</summary>
+          <p>No. Nothing is sent to our server. Your code and API key stay in your browser.</p>
+        </details>
+        <details>
+          <summary>Why does a link sometimes fail?</summary>
+          <p>Some websites block external requests. If the link check fails, paste your HTML code instead.</p>
+        </details>
+        <details>
+          <summary>Can this guarantee my site will sell?</summary>
+          <p>No. It helps you catch common issues before a buyer looks. Sale depends on many factors.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <p class="brand-title">SaleReady Check</p>
+        <p class="footer-note">A simple, honest pre-sale audit for websites built with AI or by hand.</p>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span id="year">2026</span> SaleReady Check. All rights reserved.</span>
+        <span>Runs in your browser</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./checker.js" defer></script>
+</body>
+</html>
