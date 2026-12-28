@@ -18,8 +18,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const scoreNumber = document.getElementById("scoreNumber");
   const verdictBadge = document.getElementById("verdictBadge");
   const codeIssues = document.getElementById("codeIssues");
-  const readyList = document.getElementById("readyList");
-  const weakList = document.getElementById("weakList");
   const fixList = document.getElementById("fixList");
   const aiBlock = document.getElementById("aiBlock");
   const aiOutput = document.getElementById("aiOutput");
@@ -30,6 +28,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const listingBtn = document.getElementById("listingBtn");
   const printBtn = document.getElementById("printBtn");
   const retakeBtn = document.getElementById("retakeBtn");
+  const inputError = document.getElementById("inputError");
   const yearEl = document.getElementById("year");
 
   if (yearEl) yearEl.textContent = new Date().getFullYear();
@@ -48,20 +47,26 @@ document.addEventListener("DOMContentLoaded", () => {
       .replace(/'/g, "&#39;");
   }
 
+  // Soft inline error box for inputs
+  function showInputError(message) {
+    if (!inputError) return;
+    inputError.textContent = message;
+    inputError.classList.remove("hidden");
+  }
+  function hideInputError() {
+    if (!inputError) return;
+    inputError.textContent = "";
+    inputError.classList.add("hidden");
+  }
+
   // Soft feedback UI for link errors
   function showLinkFeedback(message) {
     let box = document.getElementById("linkFeedback");
     if (!box) {
       box = document.createElement("div");
       box.id = "linkFeedback";
+      box.className = "inline-error";
       box.style.marginTop = "12px";
-      box.style.padding = "12px 14px";
-      box.style.borderRadius = "10px";
-      box.style.background = "rgba(245, 158, 11, 0.12)";
-      box.style.border = "1px solid rgba(245, 158, 11, 0.4)";
-      box.style.color = "#FCD34D";
-      box.style.fontSize = "0.88rem";
-      box.style.lineHeight = "1.5";
       panelLink.appendChild(box);
     }
     box.innerHTML = "";
@@ -136,11 +141,13 @@ document.addEventListener("DOMContentLoaded", () => {
     tabLink.setAttribute("aria-selected", !isCode);
     panelCode.classList.toggle("is-active", isCode);
     panelLink.classList.toggle("is-active", !isCode);
+    hideInputError();
   }
 
   // Demo code
   demoBtn.addEventListener("click", () => {
     switchTab("code");
+    hideInputError();
     codeInput.value = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -161,15 +168,24 @@ document.addEventListener("DOMContentLoaded", () => {
   // Check button
   checkBtn.addEventListener("click", async () => {
     const key = apiKeyInput.value.trim();
+    hideInputError();
 
     if (mode === "code") {
       const code = codeInput.value.trim();
-      if (!code) return alert("Please paste your HTML code first.");
+      if (!code) {
+        showInputError("Please paste your HTML code first, or press “Try Demo Code” to test with a sample.");
+        codeInput.focus();
+        return;
+      }
       hideLinkFeedback();
       await runReport(code, key);
     } else {
       const url = linkInput.value.trim();
-      if (!url) return alert("Please paste your website link first.");
+      if (!url) {
+        showInputError("Please paste your website link first, or switch to “Paste Code”.");
+        linkInput.focus();
+        return;
+      }
 
       hideLinkFeedback();
       emptyState.classList.add("hidden");
@@ -226,22 +242,17 @@ document.addEventListener("DOMContentLoaded", () => {
     window.print();
   });
 
-  // Also sync header on browser's native print (Ctrl+P / Share -> Print)
+  // Sync header on browser's native print
   window.addEventListener("beforeprint", updatePrintHeader);
 
-  // Live update header if user edits white-label fields after report is visible
   if (freelancerNameInput) {
     freelancerNameInput.addEventListener("input", () => {
-      if (resultArea && !resultArea.classList.contains("hidden")) {
-        updatePrintHeader();
-      }
+      if (resultArea && !resultArea.classList.contains("hidden")) updatePrintHeader();
     });
   }
   if (clientNameInput) {
     clientNameInput.addEventListener("input", () => {
-      if (resultArea && !resultArea.classList.contains("hidden")) {
-        updatePrintHeader();
-      }
+      if (resultArea && !resultArea.classList.contains("hidden")) updatePrintHeader();
     });
   }
 
@@ -255,6 +266,7 @@ document.addEventListener("DOMContentLoaded", () => {
     aiBlock.classList.add("hidden");
     if (listingBlock) listingBlock.classList.add("hidden");
     hideLinkFeedback();
+    hideInputError();
 
     const header = document.getElementById("printHeader");
     if (header) header.remove();
@@ -291,7 +303,7 @@ document.addEventListener("DOMContentLoaded", () => {
     loadingState.classList.remove("hidden");
 
     try {
-      await new Promise(r => setTimeout(r, 300));
+      await new Promise(r => setTimeout(r, 350));
 
       const issues = analyzeCode(html);
       const total = issues.reduce((sum, i) => sum + i.weight, 0);
@@ -307,7 +319,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
       resultArea.classList.remove("hidden");
 
-      // Build/update print header right after result is visible
       updatePrintHeader();
 
       if (apiKey) {
@@ -326,7 +337,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return Math.max(0, Number(el?.value) || 0);
   }
 
-  // Setup listing inputs inside #listingBlock (hidden until listing is generated)
+  // Setup listing inputs inside #listingBlock
   if (listingBlock && !document.getElementById("listingInputs")) {
     const inputsWrap = document.createElement("div");
     inputsWrap.id = "listingInputs";
@@ -361,7 +372,6 @@ document.addEventListener("DOMContentLoaded", () => {
     listingPrice.textContent = price;
   }
 
-  // Generate Sale Listing
   if (listingBtn) {
     listingBtn.addEventListener("click", () => {
       updateListingOutput();
@@ -370,7 +380,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Live update price if inputs change while listing is visible
   ["hoursInput", "visitorsInput", "profitInput"].forEach(id => {
     const el = document.getElementById(id);
     if (el) {
@@ -407,7 +416,6 @@ document.addEventListener("DOMContentLoaded", () => {
       `Includes structured HTML/CSS/JS, clean layout, meta tags, and privacy/terms structure. ` +
       `Suitable for freelancers, agencies, or personal brand builders who want a fast start.`;
 
-    // Dynamic price estimate
     const base = score >= 80 ? 100 : score >= 55 ? 60 : 30;
     const hours = getNum("hoursInput");
     const visitors = getNum("visitorsInput");
@@ -559,24 +567,13 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     codeIssues.innerHTML = "";
-    readyList.innerHTML = "";
-    weakList.innerHTML = "";
     fixList.innerHTML = "";
 
     issues.forEach((issue) => {
       const li = document.createElement("li");
+      li.className = issue.passed ? "check-pass" : "check-fail";
       li.textContent = `${issue.passed ? "✅" : "❌"} ${issue.label}: ${issue.detail}`;
       codeIssues.appendChild(li);
-
-      if (issue.passed) {
-        const r = document.createElement("li");
-        r.textContent = `${issue.label}: ${issue.detail}`;
-        readyList.appendChild(r);
-      } else {
-        const w = document.createElement("li");
-        w.textContent = `${issue.label}: ${issue.detail}`;
-        weakList.appendChild(w);
-      }
     });
 
     const fixes = issues.filter(i => !i.passed).sort((a, b) => b.weight - a.weight);
