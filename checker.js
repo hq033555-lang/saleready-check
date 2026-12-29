@@ -37,6 +37,111 @@ document.addEventListener("DOMContentLoaded", () => {
   let lastScore = 0;
   let lastIssues = [];
 
+  // ---------- LocalStorage helpers (safe, wrapped in try/catch) ----------
+  const LS_KEYS = {
+    freelancer: "sr_freelancer",
+    client: "sr_client",
+    hours: "sr_hours",
+    visitors: "sr_visitors",
+    profit: "sr_profit",
+    lastScore: "sr_lastScore",
+    lastCheckedAt: "sr_lastCheckedAt"
+  };
+
+  function lsGet(key) {
+    try {
+      return window.localStorage.getItem(key);
+    } catch (e) {
+      return null;
+    }
+  }
+  function lsSet(key, value) {
+    try {
+      window.localStorage.setItem(key, value);
+    } catch (e) {
+      // ignore (private mode, quota, etc.)
+    }
+  }
+  function lsRemove(key) {
+    try {
+      window.localStorage.removeItem(key);
+    } catch (e) {}
+  }
+
+  // Restore saved inputs on load (except API key for safety)
+  function restoreInputs() {
+    const f = lsGet(LS_KEYS.freelancer);
+    const c = lsGet(LS_KEYS.client);
+    if (freelancerNameInput && f !== null) freelancerNameInput.value = f;
+    if (clientNameInput && c !== null) clientNameInput.value = c;
+
+    const h = lsGet(LS_KEYS.hours);
+    const v = lsGet(LS_KEYS.visitors);
+    const p = lsGet(LS_KEYS.profit);
+    const hoursEl = document.getElementById("hoursInput");
+    const visitorsEl = document.getElementById("visitorsInput");
+    const profitEl = document.getElementById("profitInput");
+    if (hoursEl && h !== null) hoursEl.value = h;
+    if (visitorsEl && v !== null) visitorsEl.value = v;
+    if (profitEl && p !== null) profitEl.value = p;
+  }
+
+  // Save inputs whenever they change
+  function saveInputs() {
+    if (freelancerNameInput) lsSet(LS_KEYS.freelancer, freelancerNameInput.value);
+    if (clientNameInput) lsSet(LS_KEYS.client, clientNameInput.value);
+    const hoursEl = document.getElementById("hoursInput");
+    const visitorsEl = document.getElementById("visitorsInput");
+    const profitEl = document.getElementById("profitInput");
+    if (hoursEl) lsSet(LS_KEYS.hours, hoursEl.value);
+    if (visitorsEl) lsSet(LS_KEYS.visitors, visitorsEl.value);
+    if (profitEl) lsSet(LS_KEYS.profit, profitEl.value);
+  }
+
+  // Show a small "previous score" note in empty state if available
+  function showPreviousScoreIfAny() {
+    if (!emptyState) return;
+    const prev = lsGet(LS_KEYS.lastScore);
+    const at = lsGet(LS_KEYS.lastCheckedAt);
+
+    // Remove any existing previous-score line
+    const existing = document.getElementById("prevScoreLine");
+    if (existing) existing.remove();
+
+    if (prev !== null && !isNaN(Number(prev))) {
+      const p = document.createElement("p");
+      p.id = "prevScoreLine";
+      p.className = "empty-sub";
+      p.style.marginTop = "10px";
+      p.style.color = "var(--accent-2)";
+      let whenText = "";
+      if (at) {
+        try {
+          const d = new Date(at);
+          whenText = " • " + d.toLocaleDateString();
+        } catch (e) {}
+      }
+      p.textContent = "Previous score on this browser: " + prev + "/100" + whenText;
+      emptyState.appendChild(p);
+    }
+  }
+
+  // Wire up save on change for inputs
+  function attachInputPersistence() {
+    [freelancerNameInput, clientNameInput,
+     document.getElementById("hoursInput"),
+     document.getElementById("visitorsInput"),
+     document.getElementById("profitInput")
+    ].forEach(el => {
+      if (el) el.addEventListener("input", saveInputs);
+    });
+  }
+
+  // Initial restore
+  restoreInputs();
+  showPreviousScoreIfAny();
+  attachInputPersistence();
+
   // Escape HTML to prevent XSS
   function escapeHtml(str) {
     return String(str)
@@ -270,6 +375,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const header = document.getElementById("printHeader");
     if (header) header.remove();
+
+    // Refresh previous-score line on empty state
+    showPreviousScoreIfAny();
   });
 
   // Copy helper
@@ -312,6 +420,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
       lastScore = score;
       lastIssues = issues;
+
+      // Persist last score + timestamp
+      lsSet(LS_KEYS.lastScore, String(score));
+      lsSet(LS_KEYS.lastCheckedAt, new Date().toISOString());
 
       renderReport(score, issues);
 
