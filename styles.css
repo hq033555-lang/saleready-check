@@ -539,3 +539,82 @@ input[type="number"]:focus {
   padding: 11px 12px;
   font-size: 0.9rem;
 }
+/* ===== Light Theme Overrides ===== */
+html[data-theme="light"] {
+  --bg: #F8FAFC;
+  --surface: #FFFFFF;
+  --surface-2: #F1F5F9;
+  --ink: #0F172A;
+  --muted: #475569;
+  --line: #CBD5E1;
+  --accent: #2563EB;
+  --accent-2: #0284C7;
+  --accent-soft: rgba(37, 99, 235, 0.12);
+  --good: #059669;
+  --good-bg: rgba(16, 185, 129, 0.14);
+  --warn: #D97706;
+  --warn-bg: rgba(245, 158, 11, 0.16);
+  --bad: #E11D48;
+  --bad-bg: rgba(244, 63, 94, 0.14);
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.08);
+  --shadow-md: 0 10px 30px rgba(15, 23, 42, 0.10);
+}
+html[data-theme="light"] body {
+  background: radial-gradient(1000px 500px at 80% -10%, rgba(37, 99, 235, 0.08), transparent 60%), var(--bg);
+  color: var(--ink);
+}
+html[data-theme="light"] .site-header {
+  background: rgba(248, 250, 252, 0.88);
+}
+html[data-theme="light"] .brand-title {
+  background: linear-gradient(90deg, #0F172A, #2563EB);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+html[data-theme="light"] .hero-title em {
+  background: linear-gradient(90deg, #2563EB, #0284C7);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+html[data-theme="light"] .mobile-drawer {
+  box-shadow: -10px 0 40px rgba(15, 23, 42, 0.15);
+}
+html[data-theme="light"] .drawer-backdrop {
+  background: rgba(15, 23, 42, 0.35);
+}
+html[data-theme="light"] .preview-card,
+html[data-theme="light"] .input-panel,
+html[data-theme="light"] .report-panel,
+html[data-theme="light"] .contact-card,
+html[data-theme="light"] .step {
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+html[data-theme="light"] textarea,
+html[data-theme="light"] input,
+html[data-theme="light"] select {
+  background: var(--surface);
+  color: var(--ink);
+}
+html[data-theme="light"] .issue-list li.check-pass { color: #047857; }
+html[data-theme="light"] .issue-list li.check-fail { color: #BE123C; }
+html[data-theme="light"] .verdict-badge.good { color: #047857; }
+html[data-theme="light"] .verdict-badge.warn { color: #B45309; }
+html[data-theme="light"] .verdict-badge.bad { color: #BE123C; }
+
+/* Theme toggle button */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 1rem;
+  cursor: pointer;
+  width: 42px;
+  height: 42px;
+  border-radius: 8px;
+  transition: border-color 0.2s, background 0.2s;
+}
+.theme-toggle:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
