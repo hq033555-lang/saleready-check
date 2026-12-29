@@ -331,7 +331,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // Helper for number inputs (inputs are now static HTML inside #listingBlock)
+  // Helper for number inputs
   function getNum(id) {
     const el = document.getElementById(id);
     return Math.max(0, Number(el?.value) || 0);
@@ -400,7 +400,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return { title, description, price };
   }
 
-  // Rule-based checks
+  // Rule-based checks (total weight = 100)
   function analyzeCode(html) {
     const lower = html.toLowerCase();
     const results = [];
@@ -416,12 +416,34 @@ document.addEventListener("DOMContentLoaded", () => {
       fixCode: "<!DOCTYPE html>"
     });
 
+    const hasLang = /<html[^>]*\blang\s*=\s*["'][^"']+["']/i.test(html);
+    results.push({
+      id: "htmlLang",
+      label: "HTML lang attribute present",
+      passed: hasLang,
+      weight: 4,
+      detail: hasLang ? "lang attribute found on <html>." : "Missing lang attribute on <html> (helps screen readers and SEO).",
+      fix: "Add a lang attribute to your <html> tag:",
+      fixCode: '<html lang="en">'
+    });
+
+    const hasViewport = /<meta\s+name=["']viewport["']/i.test(html);
+    results.push({
+      id: "viewport",
+      label: "Viewport meta present",
+      passed: hasViewport,
+      weight: 6,
+      detail: hasViewport ? "Viewport meta found (mobile-friendly)." : "Missing viewport meta (mobile layout may break).",
+      fix: "Add this inside <head>:",
+      fixCode: '<meta name="viewport" content="width=device-width, initial-scale=1.0" />'
+    });
+
     const titleMatch = html.match(/<title[^>]*>([^<]+)<\/title>/i);
     results.push({
       id: "title",
       label: "Page title present",
       passed: !!titleMatch && titleMatch[1].trim().length > 0,
-      weight: 10,
+      weight: 8,
       detail: titleMatch ? `Title: "${titleMatch[1].trim()}"` : "No <title> tag found.",
       fix: "Add a unique <title> inside <head>:",
       fixCode: '<title>Your Website Name</title>'
@@ -432,7 +454,7 @@ document.addEventListener("DOMContentLoaded", () => {
       id: "metaDescription",
       label: "Meta description present",
       passed: metaDesc,
-      weight: 10,
+      weight: 8,
       detail: metaDesc ? "Meta description found." : "Missing meta description.",
       fix: "Add this inside <head>:",
       fixCode: '<meta name="description" content="A short, honest description of your website." />'
@@ -443,7 +465,7 @@ document.addEventListener("DOMContentLoaded", () => {
       id: "privacy",
       label: "Privacy policy mentioned/linked",
       passed: hasPrivacy,
-      weight: 15,
+      weight: 10,
       detail: hasPrivacy ? "Privacy-related text or link found." : "No privacy policy link or mention found.",
       fix: "Add a Privacy Policy link in your footer:",
       fixCode: '<a href="./privacy-policy.html">Privacy Policy</a>'
@@ -455,7 +477,7 @@ document.addEventListener("DOMContentLoaded", () => {
       id: "placeholders",
       label: "No placeholder text left",
       passed: foundPlaceholders.length === 0,
-      weight: 15,
+      weight: 10,
       detail: foundPlaceholders.length === 0
         ? "No placeholder text found."
         : `Placeholder or unfinished text found: ${foundPlaceholders.join(", ")}.`,
@@ -476,7 +498,7 @@ document.addEventListener("DOMContentLoaded", () => {
       id: "brokenLinks",
       label: "No empty or broken link placeholders",
       passed: brokenLinks.length === 0,
-      weight: 15,
+      weight: 10,
       detail: brokenLinks.length === 0
         ? "No empty/placeholder links found."
         : `Suspicious or empty links found: ${brokenLinks.slice(0, 5).join(", ")}.`,
@@ -490,7 +512,7 @@ document.addEventListener("DOMContentLoaded", () => {
       id: "imgAlt",
       label: "All images have alt text",
       passed: imgsWithoutAlt.length === 0,
-      weight: 10,
+      weight: 8,
       detail: imgsWithoutAlt.length === 0
         ? (imgs.length ? `All ${imgs.length} images have alt text.` : "No images found.")
         : `${imgsWithoutAlt.length} image(s) missing alt text.`,
@@ -503,7 +525,7 @@ document.addEventListener("DOMContentLoaded", () => {
       id: "h1",
       label: "One main H1 heading",
       passed: h1Count === 1,
-      weight: 10,
+      weight: 8,
       detail: h1Count === 1 ? "Exactly one H1 found." : `Found ${h1Count} H1 tags.`,
       fix: "Use exactly one <h1> for the main heading:",
       fixCode: '<h1>Your Main Page Heading</h1>'
@@ -514,10 +536,42 @@ document.addEventListener("DOMContentLoaded", () => {
       id: "closing",
       label: "HTML document properly closed",
       passed: hasClosing,
-      weight: 10,
+      weight: 8,
       detail: hasClosing ? "Closing </body> and </html> found." : "Missing </body> or </html>.",
       fix: "Make sure the file ends with:",
       fixCode: "</body>\n</html>"
+    });
+
+    const hasCanonical = /<link\s+[^>]*rel=["']canonical["']/i.test(html);
+    results.push({
+      id: "canonical",
+      label: "Canonical URL present",
+      passed: hasCanonical,
+      weight: 5,
+      detail: hasCanonical ? "Canonical link found." : "Missing <link rel=\"canonical\"> (helps prevent duplicate content).",
+      fix: "Add this inside <head> (use your live URL):",
+      fixCode: '<link rel="canonical" href="https://your-site.com/page.html" />'
+    });
+
+    const hasOgTitle = /<meta\s+property=["']og:title["']/i.test(html);
+    const hasOgImage = /<meta\s+property=["']og:image["']/i.test(html);
+    const hasOg = hasOgTitle && hasOgImage;
+    let ogDetail;
+    if (hasOg) {
+      ogDetail = "Open Graph title and image found.";
+    } else if (hasOgTitle || hasOgImage) {
+      ogDetail = "Open Graph is incomplete (need both og:title and og:image).";
+    } else {
+      ogDetail = "Missing Open Graph tags (social previews will look plain).";
+    }
+    results.push({
+      id: "openGraph",
+      label: "Open Graph tags (og:title + og:image)",
+      passed: hasOg,
+      weight: 10,
+      detail: ogDetail,
+      fix: "Add these inside <head> (use your brand + image URL):",
+      fixCode: '<meta property="og:title" content="Your Website Name" />\n<meta property="og:image" content="https://your-site.com/preview.png" />'
     });
 
     return results;
