@@ -287,5 +287,70 @@
       });
     });
   </script>
+  <script>
+  (function () {
+    var root = document.documentElement;
+    var saved = null;
+    try { saved = localStorage.getItem("sr_theme"); } catch (e) {}
+    var initial = saved === "light" ? "light" : "dark";
+    root.setAttribute("data-theme", initial);
+
+    function updateIcon(btn) {
+      if (!btn) return;
+      var isLight = root.getAttribute("data-theme") === "light";
+      btn.textContent = isLight ? "☀️" : "🌙";
+      btn.setAttribute("aria-label", isLight ? "Switch to dark mode" : "Switch to light mode");
+    }
+
+    function initThemeToggle() {
+      if (document.getElementById("themeToggle")) return;
+      var headerInner = document.querySelector(".header-inner");
+      if (!headerInner) return;
+
+      var btn = document.createElement("button");
+      btn.id = "themeToggle";
+      btn.type = "button";
+      btn.className = "theme-toggle";
+      btn.title = "Toggle dark / light mode";
+      updateIcon(btn);
+
+      var menuBtn = document.getElementById("menuOpenBtn");
+      var wrap = document.querySelector(".header-right-controls");
+
+      if (!wrap) {
+        wrap = document.createElement("div");
+        wrap.className = "header-right-controls";
+        wrap.style.display = "inline-flex";
+        wrap.style.alignItems = "center";
+        wrap.style.gap = "8px";
+        if (menuBtn && menuBtn.parentNode === headerInner) {
+          headerInner.insertBefore(wrap, menuBtn);
+          wrap.appendChild(menuBtn);
+        } else {
+          headerInner.appendChild(wrap);
+        }
+      }
+
+      if (menuBtn && menuBtn.parentNode === wrap) {
+        wrap.insertBefore(btn, menuBtn);
+      } else {
+        wrap.appendChild(btn);
+      }
+
+      btn.addEventListener("click", function () {
+        var next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+        root.setAttribute("data-theme", next);
+        try { localStorage.setItem("sr_theme", next); } catch (e) {}
+        updateIcon(btn);
+      });
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initThemeToggle);
+    } else {
+      initThemeToggle();
+    }
+  })();
+  </script>
 </body>
 </html>
