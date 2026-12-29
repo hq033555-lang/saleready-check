@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SaleReady Check — Is your website ready to sell?</title>
+  <meta name="description" content="Free website sale-readiness checker. Paste your code or link and get an instant report with score, code issues, and fix order." />
+
+  <!-- Favicon / Logo -->
+  <link rel="icon" type="image/png" href="./logo.png" />
+  <link rel="apple-touch-icon" href="./logo.png" />
+
+  <!-- Open Graph / Social Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="SaleReady Check" />
+  <meta property="og:title" content="SaleReady Check — Is your website ready to sell?" />
+  <meta property="og:description" content="Paste your code or link and get an instant report: score, code issues, and fix order before a buyer sees it." />
+  <meta property="og:url" content="https://hq033555-lang.github.io/saleready-check/" />
+  <meta property="og:image" content="https://hq033555-lang.github.io/saleready-check/preview.png" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="SaleReady Check — Is your website ready to sell?" />
+  <meta name="twitter:description" content="Instant website sale-readiness report with score and fix order." />
+  <meta name="twitter:image" content="https://hq033555-lang.github.io/saleready-check/preview.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+
+  <!-- Footer giant brand name + sample preview + collapsible branding -->
+  <style>
+    .footer-giant {
+      margin-top: 32px;
+      font-family: var(--font-sans, Inter, system-ui, sans-serif);
+      font-weight: 800;
+      font-size: clamp(2.2rem, 15vw, 10rem);
+      line-height: 0.9;
+      letter-spacing: -0.04em;
+      text-align: center;
+      background: linear-gradient(180deg, #93C5FD 0%, #3B82F6 55%, #1D4ED8 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      user-select: none;
+      white-space: nowrap;
+      padding: 0 8px;
+      opacity: 0.98;
+    }
+
+    /* Sample report preview (hero) */
+    .preview-section { padding: 8px 0 24px; }
+    .preview-label {
+      font-size: 0.72rem; letter-spacing: 0.18em;
+      text-transform: uppercase; color: var(--muted);
+      margin: 0 0 12px; font-weight: 600;
+    }
+    .preview-card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 20px 22px;
+      box-shadow: var(--shadow-md); max-width: 640px;
+    }
+    .preview-header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; padding-bottom: 14px;
+      border-bottom: 1px solid var(--line); margin-bottom: 14px;
+    }
+    .preview-eyebrow {
+      font-size: 0.68rem; letter-spacing: 0.16em;
+      text-transform: uppercase; color: var(--accent-2);
+      margin: 0 0 4px; font-weight: 600;
+    }
+    .preview-score {
+      font-size: 2rem; font-weight: 800; margin: 0; line-height: 1;
+      background: linear-gradient(135deg, #3B82F6, #22D3EE);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .preview-score span {
+      font-size: 0.85rem; color: var(--muted); font-weight: 500;
+      -webkit-text-fill-color: var(--muted);
+    }
+    .preview-verdict {
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em;
+      padding: 6px 12px; border-radius: 999px;
+      background: var(--warn-bg); color: var(--warn); white-space: nowrap;
+    }
+    .preview-list {
+      list-style: none; padding: 0; margin: 0 0 12px;
+      display: grid; gap: 6px; font-size: 0.86rem; color: var(--muted);
+    }
+    .preview-list li {
+      padding: 6px 10px; border-radius: 8px;
+      background: var(--bg); border: 1px solid var(--line);
+    }
+    .preview-note { font-size: 0.76rem; color: var(--muted); margin: 0; font-style: italic; }
+
+    /* Collapsible white-label branding */
+    .branding-details {
+      margin-top: 12px;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      overflow: hidden;
+    }
+    .branding-details summary {
+      cursor: pointer;
+      padding: 10px 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--muted);
+      list-style: none;
+    }
+    .branding-details summary::-webkit-details-marker { display: none; }
+    .branding-details summary::before { content: "▸ "; color: var(--accent-2); }
+    .branding-details[open] summary::before { content: "▾ "; }
+    .branding-details .white-label-row {
+      padding: 0 14px 14px;
+      margin-top: 0;
+    }
+
+    @media (max-width: 640px) {
+      .preview-card { padding: 18px; }
+      .preview-score { font-size: 1.7rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-logo" href="./index.html" aria-label="SaleReady Check Home">
+        <img src="./logo.png" alt="SaleReady Check logo" class="brand-mark" />
+        <span class="brand-title">SaleReady Check</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="#checker">Check</a>
+        <a href="#how">How it works</a>
+        <a href="#faq">FAQ</a>
+        <a href="./privacy-policy.html">Privacy</a>
+        <a href="./terms-of-use.html">Terms</a>
+        <a href="./contact.html">Contact</a>
+      </nav>
+
+      <!-- Mobile menu button -->
+      <button id="menuOpenBtn" class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileDrawer">☰</button>
+    </div>
+  </header>
+
+  <!-- Mobile drawer -->
+  <aside id="mobileDrawer" class="mobile-drawer" aria-hidden="true" aria-label="Mobile navigation">
+    <button id="menuCloseBtn" class="menu-close" type="button" aria-label="Close menu">✕</button>
+    <a href="./index.html">Home</a>
+    <a href="./index.html#checker">Check</a>
+    <a href="./index.html#how">How it works</a>
+    <a href="./index.html#faq">FAQ</a>
+    <a href="./privacy-policy.html">Privacy</a>
+    <a href="./terms-of-use.html">Terms</a>
+    <a href="./contact.html">Contact</a>
+  </aside>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <p class="eyebrow">Website Sale-Readiness Auditor</p>
+        <h1 class="hero-title">Is your website <em>ready to sell?</em></h1>
+        <p class="hero-lead">
+          Paste your website code or link and get an instant, honest report: what is working, what is weak, and the exact fix order — before a buyer sees it.
+        </p>
+      </div>
+    </section>
+
+    <!-- Sample report preview -->
+    <section class="preview-section" aria-label="Sample report preview">
+      <div class="container">
+        <p class="preview-label">Sample report preview</p>
+        <div class="preview-card">
+          <div class="preview-header">
+            <div>
+              <p class="preview-eyebrow">Sale-Ready Score</p>
+              <p class="preview-score">78<span>/100</span></p>
+            </div>
+            <span class="preview-verdict">Almost ready — fix these first</span>
+          </div>
+          <ul class="preview-list">
+            <li>✅ DOCTYPE, title, and meta description present</li>
+            <li>❌ 2 images missing alt text</li>
+            <li>❌ 1 placeholder link found (#)</li>
+          </ul>
+          <p class="preview-note">
+            Sample preview only. Your real report includes the full checklist, prioritized fix order with ready-made code snippets, a white-label PDF, and a sale listing generator.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="checker" class="checker-section">
+      <div class="container checker-layout">
+
+        <div class="input-panel">
+          <div class="tabs" role="tablist" aria-label="Check mode">
+            <button class="tab is-active" id="tabCode" role="tab" aria-selected="true" aria-controls="panelCode" type="button">Paste Code</button>
+            <button class="tab" id="tabLink" role="tab" aria-selected="false" aria-controls="panelLink" type="button">Paste Link</button>
+          </div>
+
+          <div id="panelCode" class="tab-panel is-active" role="tabpanel" aria-labelledby="tabCode">
+            <label for="codeInput" class="sr-only">Paste your HTML code</label>
+            <textarea id="codeInput" rows="10" placeholder="Paste your full HTML code here (including <!DOCTYPE html> ... </html>)"></textarea>
+          </div>
+
+          <div id="panelLink" class="tab-panel" role="tabpanel" aria-labelledby="tabLink">
+            <label for="linkInput" class="sr-only">Paste your website link</label>
+            <input id="linkInput" type="url" maxlength="2048" placeholder="https://your-website.com" autocomplete="url" />
+            <p class="field-note">Note: Some websites block external checks. If the link check fails, please paste your code instead.</p>
+          </div>
+
+          <div class="api-row">
+            <label for="apiKey" class="sr-only">Gemini API Key (optional)</label>
+            <input id="apiKey" type="password" maxlength="200" placeholder="Gemini API Key (optional — for AI deep check)" autocomplete="off" spellcheck="false" />
+            <p class="field-note">
+              <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" style="color: var(--accent-2); text-decoration: underline;">Get a free key from aistudio.google.com →</a>
+            </p>
+          </div>
+
+          <!-- White-label (optional, collapsible) -->
+          <details class="branding-details">
+            <summary>Add your branding for the PDF report (optional)</summary>
+            <div class="white-label-row">
+              <input id="freelancerName" type="text" maxlength="100" placeholder="Your name / agency (optional — for PDF report)" />
+              <input id="clientName" type="text" maxlength="100" placeholder="Client name (optional — for PDF report)" />
+            </div>
+          </details>
+
+          <div id="inputError" class="inline-error hidden" role="alert"></div>
+
+          <div class="actions">
+            <button id="checkBtn" class="btn-primary" type="button">Check My Website</button>
+            <button id="demoBtn" class="btn-secondary" type="button">Try Demo Code</button>
+          </div>
+
+          <p class="disclaimer-mini">
+            Checks run in your browser. Nothing is stored on a server. No login required.
+          </p>
+        </div>
+
+        <div id="reportPanel" class="report-panel" aria-live="polite">
+          <div class="empty-state" id="emptyState">
+            <p class="empty-title">Your report will appear here.</p>
+            <p class="empty-sub">Paste your code or link, then press “Check My Website”.</p>
+          </div>
+
+          <div id="loadingState" class="loading-state hidden">
+            <div class="spinner" aria-hidden="true"></div>
+            <p>Analyzing your website code…</p>
+          </div>
+
+          <div id="resultArea" class="result-area hidden">
+            <div class="score-header">
+              <div>
+                <p class="eyebrow">Sale-Ready Score</p>
+                <p class="score-number" id="scoreNumber">0<span>/100</span></p>
+              </div>
+              <div class="verdict-badge" id="verdictBadge">Not checked yet</div>
+            </div>
+
+            <div class="report-block">
+              <h2>1. Code Check</h2>
+              <ul id="codeIssues" class="issue-list"></ul>
+            </div>
+
+            <div class="report-block">
+              <h2>2. Sale-Ready Action Plan</h2>
+              <h3>Fix order</h3>
+              <ol id="fixList" class="fix-list"></ol>
+            </div>
+
+            <div id="aiBlock" class="report-block ai-block hidden">
+              <h2>AI Deep Check</h2>
+              <div id="aiOutput" class="ai-output"></div>
+            </div>
+
+            <!-- Sale Listing Generator -->
+            <div id="listingBlock" class="report-block listing-block hidden">
+              <h2>Sale Listing Generator</h2>
+              <p class="listing-note">Optionally add a few details for a more tailored estimate, then use the ready-made lines to list this website on marketplaces.</p>
+
+              <!-- Static listing inputs (shown when listingBlock is visible) -->
+              <div id="listingInputs" class="listing-inputs">
+                <div class="listing-input-group">
+                  <label for="hoursInput">Hours spent building</label>
+                  <input id="hoursInput" type="number" min="0" max="10000" step="1" placeholder="e.g. 20" />
+                </div>
+                <div class="listing-input-group">
+                  <label for="visitorsInput">Monthly visitors</label>
+                  <input id="visitorsInput" type="number" min="0" max="100000000" step="1" placeholder="e.g. 1000" />
+                </div>
+                <div class="listing-input-group">
+                  <label for="profitInput">Monthly profit ($)</label>
+                  <input id="profitInput" type="number" min="0" max="10000000" step="1" placeholder="e.g. 50" />
+                </div>
+              </div>
+
+              <div class="listing-item">
+                <h3>Title</h3>
+                <p id="listingTitle" class="listing-text"></p>
+                <button class="btn-link" type="button" data-copy="listingTitle">Copy title</button>
+              </div>
+              <div class="listing-item">
+                <h3>Description</h3>
+                <p id="listingDescription" class="listing-text"></p>
+                <button class="btn-link" type="button" data-copy="listingDescription">Copy description</button>
+              </div>
+              <div class="listing-item">
+                <h3>Suggested Price Range</h3>
+                <p id="listingPrice" class="listing-text"></p>
+                <button class="btn-link" type="button" data-copy="listingPrice">Copy price range</button>
+              </div>
+            </div>
+
+            <div class="report-actions">
+              <button id="printBtn" class="btn-primary" type="button">Download / Print PDF Report</button>
+              <button id="listingBtn" class="btn-secondary" type="button">Generate Sale Listing</button>
+              <button id="retakeBtn" class="btn-link" type="button">Check another website</button>
+              <p class="disclaimer-mini" style="margin-top: 8px; flex-basis: 100%;">
+  PDF report uses your browser’s built-in Print / Save as PDF option.
+              </p>
+              
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <section id="how" class="info-section">
+      <div class="container">
+        <h2>How it works</h2>
+        <div class="steps">
+          <div class="step">
+            <strong>01 • Paste</strong>
+            <p>Paste your HTML code or website link. No login, no signup.</p>
+          </div>
+          <div class="step">
+            <strong>02 • Rule-based checks</strong>
+            <p>We scan for meta tags, broken or placeholder links, privacy policy, alt text, heading structure, and leftover “TODO” notes.</p>
+          </div>
+          <div class="step">
+            <strong>03 • Score &amp; One-click fixes</strong>
+            <p>Get a score out of 100, prioritized fix order, and ready-made code snippets with a Copy button for each issue.</p>
+          </div>
+          <div class="step">
+            <strong>04 • White-label PDF report</strong>
+            <p>Add your name/agency and client name (optional), then download or print a clean branded PDF report.</p>
+          </div>
+          <div class="step">
+            <strong>05 • Sale Listing Generator</strong>
+            <p>Enter hours spent, monthly visitors, and monthly profit to get a ready-made title, description, and rough price range.</p>
+          </div>
+          <div class="step">
+            <strong>06 • AI Deep Check (optional)</strong>
+            <p>Add your free Gemini API key for a short qualitative review. Without a key, the rule-based report still works.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="info-section alt">
+      <div class="container narrow">
+        <h2>Frequently asked questions</h2>
+        <details>
+          <summary>Is the check really free?</summary>
+          <p>Yes. The rule-based check runs entirely in your browser and is free. The optional AI deep check uses your own free Gemini API key.</p>
+        </details>
+        <details>
+          <summary>Does the tool store my code or inputs?</summary>
+          <p>No. Your code, API key, white-label names, and listing inputs stay in your browser. Nothing is sent to our server.</p>
+        </details>
+        <details>
+          <summary>Why does a link sometimes fail?</summary>
+          <p>Some websites block external requests. If the link check fails, paste your HTML code instead.</p>
+        </details>
+        <details>
+          <summary>What does the One-click fix do?</summary>
+          <p>For every failed check, the tool shows ready-made code snippets with a Copy button, so you can fix issues faster without writing code from scratch.</p>
+        </details>
+        <details>
+          <summary>How does the White-label PDF report work?</summary>
+          <p>Open “Add your branding for the PDF report (optional)”, enter your name/agency and client name, then press Download PDF Report. The browser print dialog lets you save a clean report with your branding.</p>
+        </details>
+        <details>
+          <summary>How is the price range in the Listing Generator calculated?</summary>
+          <p>It uses your sale-readiness score plus inputs like hours spent, monthly visitors, and monthly profit. It is a rough starting range, not a guarantee — real value depends on traffic, revenue, content, and the buyer.</p>
+        </details>
+        <details>
+          <summary>Is the AI Deep Check required?</summary>
+          <p>No. The rule-based report and listing generator work without any key. The AI Deep Check is optional and uses your own Gemini API key for extra qualitative feedback.</p>
+        </details>
+        <details>
+          <summary>Can this guarantee my site will sell?</summary>
+          <p>No. It helps you catch common issues before a buyer looks. Sale and final price depend on many factors outside the tool’s control.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div>
+          <p class="brand-title">SaleReady Check</p>
+          <p class="footer-note">A simple, honest pre-sale audit for websites built with AI or by hand.</p>
+        </div>
+        <div class="footer-links">
+          <a href="#checker">Check</a>
+          <a href="#how">How it works</a>
+          <a href="#faq">FAQ</a>
+          <a href="./privacy-policy.html">Privacy</a>
+          <a href="./terms-of-use.html">Terms</a>
+          <a href="./contact.html">Contact</a>
+        </div>
+      </div>
+
+      <!-- Giant brand name: rebrandable (see README) -->
+      <div class="footer-giant" aria-hidden="true">SaleReady</div>
+
+      <div class="footer-bottom">
+        <span>© <span id="year">2026</span> SaleReady Check. All rights reserved.</span>
+        <span>Runs in your browser</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./checker.js" defer></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var openBtn = document.getElementById("menuOpenBtn");
+      var closeBtn = document.getElementById("menuCloseBtn");
+      var drawer = document.getElementById("mobileDrawer");
+      var yearEl = document.getElementById("year");
+
+  
+      if (yearEl) yearEl.textContent = new Date().getFullYear();
+      if (!openBtn || !drawer) return;
+
+      var backdrop = document.getElementById("drawerBackdrop");
+      if (!backdrop) {
+       backdrop = document.createElement("div");
+        backdrop.id = "drawerBackdrop";
+        backdrop.className = "drawer-backdrop";
+        document.body.appendChild(backdrop);
+      }
+
+      var getFocusables = function () {
+        return drawer.querySelectorAll('a[href], button:not([disabled])');
+      };
+
+      function setOpen(open) {
+        drawer.classList.toggle("is-open", open);
+        backdrop.classList.toggle("is-open", open);
+        drawer.setAttribute("aria-hidden", open ? "false" : "true");
+        openBtn.setAttribute("aria-expanded", open ? "true" : "false");
+        document.body.style.overflow = open ? "hidden" : "";
+
+        if (open) {
+          var f = getFocusables();
+          if (f.length) {
+            setTimeout(function () { f[0].focus(); }, 30);
+          }
+        } else {
+          openBtn.focus();
+        }
+      }
+
+      openBtn.addEventListener("click", function () { setOpen(true); });
+      if (closeBtn) closeBtn.addEventListener("click", function () { setOpen(false); });
+      backdrop.addEventListener("click", function () { setOpen(false); });
+
+      document.addEventListener("keydown", function (e) {
+        var isOpen = drawer.classList.contains("is-open");
+        if (e.key === "Escape" && isOpen) {
+          setOpen(false);
+          return;
+        }
+        if (e.key === "Tab" && isOpen) {
+          var f = getFocusables();
+          if (!f.length) return;
+          var first = f[0];
+          var last = f[f.length - 1];
+          if (e.shiftKey) {
+            if (document.activeElement === first) {
+              e.preventDefault();
+              last.focus();
+            }
+          } else {
+            if (document.activeElement === last) {
+              e.preventDefault();
+              first.focus();
+            }
+          }
+        }
+      });
+
+      drawer.querySelectorAll("a").forEach(function (link) {
+        link.addEventListener("click", function () { setOpen(false); });
+      });
+    });
+  </script> 
+        
+ <!-- Theme toggle script here -->
+  <script>
+  (function () {
+    var root = document.documentElement;
+    var saved = null;
+    try { saved = localStorage.getItem("sr_theme"); } catch (e) {}
+    var initial = saved === "light" ? "light" : "dark";
+    root.setAttribute("data-theme", initial);
+
+    function updateIcon(btn) {
+      if (!btn) return;
+      var isLight = root.getAttribute("data-theme") === "light";
+      btn.textContent = isLight ? "☀️" : "🌙";
+      btn.setAttribute("aria-label", isLight ? "Switch to dark mode" : "Switch to light mode");
+    }
+
+    function initThemeToggle() {
+      if (document.getElementById("themeToggle")) return;
+      var headerInner = document.querySelector(".header-inner");
+      if (!headerInner) return;
+
+      var btn = document.createElement("button");
+      btn.id = "themeToggle";
+      btn.type = "button";
+      btn.className = "theme-toggle";
+      btn.title = "Toggle dark / light mode";
+      updateIcon(btn);
+
+      var menuBtn = document.getElementById("menuOpenBtn");
+      var wrap = document.querySelector(".header-right-controls");
+
+      if (!wrap) {
+        wrap = document.createElement("div");
+        wrap.className = "header-right-controls";
+        wrap.style.display = "inline-flex";
+        wrap.style.alignItems = "center";
+        wrap.style.gap = "8px";
+        if (menuBtn && menuBtn.parentNode === headerInner) {
+          headerInner.insertBefore(wrap, menuBtn);
+          wrap.appendChild(menuBtn);
+        } else {
+          headerInner.appendChild(wrap);
+        }
+      }
+
+      if (menuBtn && menuBtn.parentNode === wrap) {
+        wrap.insertBefore(btn, menuBtn);
+      } else {
+        wrap.appendChild(btn);
+      }
+
+      btn.addEventListener("click", function () {
+        var next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+        root.setAttribute("data-theme", next);
+        try { localStorage.setItem("sr_theme", next); } catch (e) {}
+        updateIcon(btn);
+      });
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initThemeToggle);
+    } else {
+      initThemeToggle();
+    }
+  })();
+  </script>
+</body>
+</html>
